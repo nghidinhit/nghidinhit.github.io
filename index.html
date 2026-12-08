@@ -3,12 +3,222 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bé Vui Học Toán</title>
-  <meta http-equiv="refresh" content="0; url=/be-vui-hoc-toan/">
-  <link rel="canonical" href="https://nghidinhit.github.io/be-vui-hoc-toan/">
-  <script>location.replace('/be-vui-hoc-toan/' + location.hash);</script>
+  <title>Nguyễn Đình Nghị · AI / NLP Engineer</title>
+  <meta name="description" content="Trang cá nhân của Nguyễn Đình Nghị – kỹ sư AI, xử lý ngôn ngữ tự nhiên và tiếng nói tiếng Việt.">
+  <meta property="og:title" content="Nguyễn Đình Nghị · AI / NLP Engineer">
+  <meta property="og:description" content="Xử lý ngôn ngữ tự nhiên, tiếng nói, mô hình ngôn ngữ lớn cho tiếng Việt.">
+  <meta property="og:image" content="https://avatars.githubusercontent.com/u/26525609?v=4">
+  <link rel="icon" href="https://avatars.githubusercontent.com/u/26525609?s=64&v=4">
+  <style>
+    :root {
+      --bg: #f7f8fc; --card: #ffffff; --text: #1d2433; --muted: #5d6680;
+      --line: #e3e6ef; --accent: #3b5bdb; --accent-soft: #e7ecff;
+      --shadow: 0 1px 2px rgba(20,30,60,.06), 0 8px 24px rgba(20,30,60,.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f131c; --card: #171c28; --text: #e6e9f2; --muted: #9aa3ba;
+        --line: #262d3d; --accent: #8ea4ff; --accent-soft: #1f2843;
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+
+    nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 85%, transparent);
+          backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    nav .brand { font-weight: 700; color: var(--text); }
+    nav ul { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; font-size: 15px; }
+    nav ul a { color: var(--muted); }
+    nav ul a:hover { color: var(--accent); text-decoration: none; }
+
+    header.hero { padding: 64px 0 40px; }
+    .hero .wrap { display: flex; gap: 32px; align-items: center; }
+    .avatar { width: 148px; height: 148px; border-radius: 50%; flex: none;
+              border: 4px solid var(--card); box-shadow: var(--shadow); object-fit: cover; }
+    .hero h1 { margin: 0 0 4px; font-size: 38px; line-height: 1.2; letter-spacing: -.5px; }
+    .hero .role { margin: 0 0 14px; font-size: 19px; color: var(--accent); font-weight: 600; }
+    .hero p.lead { margin: 0 0 20px; color: var(--muted); max-width: 560px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px;
+           border: 1px solid var(--line); background: var(--card); color: var(--text); font-weight: 600; font-size: 15px; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    @media (prefers-color-scheme: dark) { .btn.primary { color: #0f131c; } }
+    .btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    section { padding: 36px 0; }
+    section h2 { font-size: 24px; margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
+    section h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+           font-size: 14px; font-weight: 600; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+            box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0 0 12px; color: var(--muted); font-size: 15px; flex: 1; }
+    .card .meta { font-size: 13px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+    .card.featured { grid-column: 1 / -1; flex-direction: row; gap: 20px; align-items: center; }
+    .card.featured .emoji { font-size: 56px; line-height: 1; }
+    .card.featured div { flex: 1; }
+
+    .areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .area { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .area .ic { font-size: 26px; }
+    .area h3 { margin: 6px 0 4px; font-size: 16px; }
+    .area p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; text-align: center; border-top: 1px solid var(--line); margin-top: 24px; }
+
+    @media (max-width: 640px) {
+      nav ul { display: none; }
+      header.hero { padding: 40px 0 24px; }
+      .hero .wrap { flex-direction: column; text-align: center; }
+      .hero p.lead { margin-left: auto; margin-right: auto; }
+      .btns { justify-content: center; }
+      .hero h1 { font-size: 30px; }
+      .card.featured { flex-direction: column; text-align: center; }
+    }
+  </style>
 </head>
-<body style="font-family:system-ui,sans-serif;text-align:center;padding:40px">
-  <p>Đang chuyển tới <a href="/be-vui-hoc-toan/">🧮 Bé Vui Học Toán</a>…</p>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="#">Đình Nghị</a>
+      <ul>
+        <li><a href="#about">Giới thiệu</a></li>
+        <li><a href="#focus">Lĩnh vực</a></li>
+        <li><a href="#projects">Dự án</a></li>
+        <li><a href="#contact">Liên hệ</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <img class="avatar" src="https://avatars.githubusercontent.com/u/26525609?s=300&v=4" alt="Ảnh đại diện Nguyễn Đình Nghị">
+      <div>
+        <h1>Nguyễn Đình Nghị</h1>
+        <p class="role">AI / NLP Engineer</p>
+        <p class="lead">
+          Mình làm về xử lý ngôn ngữ tự nhiên và tiếng nói cho tiếng Việt: chuẩn hoá văn bản cho
+          nhận dạng và tổng hợp giọng nói, mô hình ngôn ngữ, hỏi đáp, và gần đây là
+          các hệ thống RAG dùng mô hình ngôn ngữ lớn.
+        </p>
+        <div class="btns">
+          <a class="btn primary" href="https://github.com/nghidinhit" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub
+          </a>
+          <a class="btn" href="https://sites.google.com/site/ndnghiit/" target="_blank" rel="noopener">🌐 Website cũ</a>
+          <a class="btn" href="/be-vui-hoc-toan/">🧮 Bé Vui Học Toán</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="about">
+      <h2>Giới thiệu</h2>
+      <p>
+        Mình bắt đầu dùng GitHub từ năm 2017. Phần lớn công việc của mình xoay quanh tiếng Việt:
+        từ những mô hình cổ điển như n-gram (KenLM), LSTM-CRF cho nhận dạng thực thể,
+        đến Transformer, BERT/ALBERT, T5 và các mô hình ngôn ngữ lớn.
+        Ngoài công việc, mình làm những ứng dụng nhỏ hữu ích cho gia đình. Ví dụ là
+        <a href="/be-vui-hoc-toan/">Bé Vui Học Toán</a>, một web app luyện toán cho học sinh lớp 1–2.
+      </p>
+      <div class="tags" style="margin-top:16px">
+        <span class="tag">Python</span>
+        <span class="tag">PyTorch</span>
+        <span class="tag">TensorFlow</span>
+        <span class="tag">Hugging Face</span>
+        <span class="tag">Transformers / BERT</span>
+        <span class="tag">LLM &amp; RAG</span>
+        <span class="tag">Speech (TTS / STT)</span>
+        <span class="tag">KenLM</span>
+        <span class="tag">JavaScript</span>
+      </div>
+    </section>
+
+    <section id="focus">
+      <h2>Lĩnh vực</h2>
+      <div class="areas">
+        <div class="area"><div class="ic">🗣️</div><h3>Tiếng nói</h3><p>Chuẩn hoá văn bản cho TTS/STT, thêm dấu, khôi phục dấu câu và viết hoa.</p></div>
+        <div class="area"><div class="ic">📚</div><h3>Hiểu ngôn ngữ</h3><p>Phân loại văn bản và ý định, nhận dạng thực thể, phân tích cảm xúc, hỏi đáp.</p></div>
+        <div class="area"><div class="ic">🤖</div><h3>Mô hình ngôn ngữ lớn</h3><p>Fine-tune T5/GPT, sinh văn bản, chia đoạn (chunking) cho hệ thống RAG.</p></div>
+        <div class="area"><div class="ic">⚙️</div><h3>Đưa mô hình vào sản phẩm</h3><p>Đóng gói mô hình thành service, theo dõi hệ thống bằng Prometheus.</p></div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2>Dự án</h2>
+      <div class="grid">
+        <a class="card featured" href="/be-vui-hoc-toan/" style="color:inherit;text-decoration:none">
+          <span class="emoji">🧮</span>
+          <div>
+            <h3>Bé Vui Học Toán</h3>
+            <p>Web app luyện toán lớp 1–2 theo chương trình GDPT 2018. Có hơn 50 chủ đề, bài nâng cao, đề Kangaroo/TIMO, trò chơi, sao và huy hiệu, cùng trang theo dõi cho phụ huynh. Chạy hoàn toàn trên trình duyệt.</p>
+            <div class="meta"><span>JavaScript</span><span>HTML/CSS</span><span>2026</span></div>
+          </div>
+        </a>
+        <div class="card">
+          <h3><a href="https://github.com/nghidinhit/text_generation" target="_blank" rel="noopener">text_generation</a></h3>
+          <p>Thử nghiệm sinh văn bản với các mô hình ngôn ngữ.</p>
+          <div class="meta"><span>Python</span><span>2023</span></div>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/nghidinhit/albert_server" target="_blank" rel="noopener">albert_server</a></h3>
+          <p>Đóng gói mô hình ALBERT thành service suy luận.</p>
+          <div class="meta"><span>Python</span><span>2022</span></div>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/nghidinhit/transformer-v1" target="_blank" rel="noopener">transformer-v1</a></h3>
+          <p>Cài đặt và huấn luyện kiến trúc Transformer.</p>
+          <div class="meta"><span>Python</span><span>2022</span></div>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/nghidinhit/albert" target="_blank" rel="noopener">albert</a></h3>
+          <p>Huấn luyện ALBERT, một biến thể gọn nhẹ của BERT.</p>
+          <div class="meta"><span>Python</span><span>2019</span></div>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/nghidinhit/kenlm" target="_blank" rel="noopener">kenlm</a></h3>
+          <p>Mô hình ngôn ngữ n-gram KenLM.</p>
+          <div class="meta"><span>C++</span><span>2019</span></div>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/nghidinhit/embedding" target="_blank" rel="noopener">embedding</a></h3>
+          <p>Huấn luyện vector từ (word embedding).</p>
+          <div class="meta"><span>Python</span><span>2019</span></div>
+        </div>
+      </div>
+      <p style="margin-top:18px"><a href="https://github.com/nghidinhit?tab=repositories" target="_blank" rel="noopener">Xem tất cả repository trên GitHub →</a></p>
+    </section>
+
+    <section id="contact">
+      <h2>Liên hệ</h2>
+      <p>Cách nhanh nhất để liên hệ với mình là qua GitHub.</p>
+      <div class="btns">
+        <a class="btn" href="https://github.com/nghidinhit" target="_blank" rel="noopener">GitHub · @nghidinhit</a>
+        <a class="btn" href="https://sites.google.com/site/ndnghiit/" target="_blank" rel="noopener">Google Sites</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="y">2026</span> Nguyễn Đình Nghị
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
 </body>
 </html>
