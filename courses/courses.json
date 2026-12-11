@@ -1,12 +1,29 @@
 [
   {
+    "file": "chatgpt-cho-nguoi-moi-slides.html",
+    "title": "ChatGPT cho người mới bắt đầu",
+    "desc": "Khóa học nửa ngày (37 slide): ChatGPT là gì, viết prompt hiệu quả, 8 tình huống ứng dụng văn phòng, dùng AI an toàn và có trách nhiệm. Kèm bài tập và ghi chú giảng viên.",
+    "icon": "💬",
+    "type": "Slide",
+    "level": "Cơ bản",
+    "tags": [
+      "ChatGPT",
+      "Prompt",
+      "Văn phòng"
+    ]
+  },
+  {
     "file": "claude-tu-a-den-z-slides.html",
     "title": "Claude từ A đến Z",
     "desc": "Khóa học cho người mới bắt đầu: AI là gì, làm quen Claude, cuộc trò chuyện đầu tiên, nghệ thuật đặt câu hỏi (prompt) và nhiều bài thực hành.",
     "icon": "🎓",
     "type": "Slide",
     "level": "Cơ bản",
-    "tags": ["Claude", "Prompt", "Người mới"]
+    "tags": [
+      "Claude",
+      "Prompt",
+      "Người mới"
+    ]
   },
   {
     "file": "claude-tiktok-slides.html",
@@ -15,7 +32,11 @@
     "icon": "🎬",
     "type": "Slide",
     "level": "Ứng dụng",
-    "tags": ["Claude", "Sáng tạo nội dung", "TikTok"]
+    "tags": [
+      "Claude",
+      "Sáng tạo nội dung",
+      "TikTok"
+    ]
   },
   {
     "file": "claude-managed-agents-giao-trinh.html",
@@ -24,6 +45,10 @@
     "icon": "🤖",
     "type": "Giáo trình",
     "level": "Nâng cao",
-    "tags": ["AI Agent", "API", "Python"]
+    "tags": [
+      "AI Agent",
+      "API",
+      "Python"
+    ]
   }
 ]

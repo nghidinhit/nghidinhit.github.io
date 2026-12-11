@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT cho người mới bắt đầu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap">
+<style>
+html,body{margin:0;height:100%;background:#0b1f1b;overflow:hidden}
+#stage{position:fixed;inset:0 0 52px 0;display:flex;align-items:center;justify-content:center}
+#deck{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none}
+#deck>section{position:absolute;inset:0;box-sizing:border-box;display:none;overflow:hidden}
+#deck>section.on{display:flex}
+#deck>section.on *{animation-play-state:running}
+#deck aside{display:none}
+#bar{position:fixed;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;
+     font:15px system-ui,Arial,sans-serif;color:#cfe3db;background:#0b1f1b;border-top:1px solid #1f3a34}
+#bar button,#bar a{font:inherit;color:#cfe3db;background:#163530;border:1px solid #2e5a50;border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none}
+#bar button:hover,#bar a:hover{background:#1f4740}
+#bar .grow{flex:1}
+#notes{position:fixed;left:0;right:0;bottom:52px;max-height:40vh;overflow:auto;background:#fffdf8;color:#12332d;
+       font:17px/1.5 system-ui,Arial,sans-serif;padding:14px 20px;border-top:3px solid #b04a22;display:none}
+body.shownotes #notes{display:block}
+@media print{html,body{overflow:visible;height:auto;background:#fff}#bar,#notes{display:none}#stage{position:static;display:block}
+  #deck{transform:none!important;width:auto;height:auto}#deck>section{position:relative;display:flex!important;width:1920px;height:1080px;page-break-after:always;zoom:.5}}
+:root {
+  --dark: #12332D;
+  --light: #F7F5EF;
+  --alt: #E6EFE9;
+  --accent: #B04A22;
+  --accent-soft: #F6DDCF;
+  --ink: #12332D;
+  --body: #3D524D;
+  --card: #FFFDF8;
+  --line: #D5DFD9;
+  --mint: #9FD3BE;
+  --on-dark: #CFE3DB;
+}
+section {
+  padding: 128px;
+  background: var(--light);
+  color: var(--body);
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 30px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+}
+section h1, section h2, section h3 {
+  font-family: 'Be Vietnam Pro', 'Inter', Arial, sans-serif;
+  color: var(--ink);
+  margin: 0;
+}
+section h1 { font-size: 96px; line-height: 1.08; font-weight: 700; }
+section h2 { font-size: 64px; line-height: 1.12; font-weight: 700; margin: 0 0 56px; }
+section h3 { font-size: 36px; line-height: 1.2; font-weight: 700; margin: 0 0 16px; }
+section p { margin: 0; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 16px; }
+.lead { font-size: 36px; line-height: 1.4; color: var(--body); max-width: 1440px; }
+.list { margin: 0; padding-left: 44px; font-size: 32px; line-height: 1.4; }
+.list li { margin: 0 0 20px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: 40px; animation: rise .5s ease both; }
+.card p { font-size: 28px; line-height: 1.45; }
+.card .num { font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 64px; font-weight: 700; color: var(--accent); line-height: 1; margin: 0 0 20px; }
+.card .small { font-size: 24px; color: var(--body); margin-top: 12px; }
+.grid2 > :nth-child(2), .grid3 > :nth-child(2), .grid4 > :nth-child(2) { animation-delay: .12s; }
+.grid3 > :nth-child(3), .grid4 > :nth-child(3) { animation-delay: .24s; }
+.grid4 > :nth-child(4) { animation-delay: .36s; }
+.label { font-size: 24px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+.prompt { background: var(--dark); color: #EAF2EE; border-radius: 20px; padding: 32px 44px; font-size: 28px; line-height: 1.5; }
+.prompt.light { background: var(--card); color: var(--body); border: 2px dashed var(--line); }
+.tbl { border-collapse: collapse; width: 100%; font-size: 28px; }
+.tbl th { text-align: left; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-weight: 700; color: var(--ink); padding: 16px 24px; border-bottom: 3px solid var(--ink); }
+.tbl td { padding: 16px 24px; border-bottom: 2px solid var(--line); vertical-align: top; }
+.note { font-size: 26px; color: var(--body); margin-top: 36px; }
+.spacer { flex: 1; }
+section.alt { background: var(--alt); }
+section.dark { background: var(--dark); color: var(--on-dark); }
+section.dark h1, section.dark h2, section.dark h3 { color: var(--light); }
+section.dark .eyebrow { color: #F0A27F; }
+section.divider { justify-content: center; }
+.divider .part { font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 200px; font-weight: 700; line-height: 1; color: var(--mint); margin: 0 0 24px; animation: rise .6s ease both; }
+.divider .lead { color: var(--on-dark); margin-top: 32px; }
+section.statement { background: var(--accent); color: var(--light); justify-content: center; }
+section.statement h1 { color: var(--light); }
+section.statement .lead { color: #FBE9DF; margin-top: 32px; }
+.cover-meta { font-size: 28px; color: var(--body); }
+.bar { width: 160px; height: 12px; background: var(--accent); border-radius: 6px; margin: 0 0 48px; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+<section id="cover" data-transition="fade">
+<div class="spacer"></div>
+<div class="bar"></div>
+<p class="eyebrow">Khóa học nửa ngày · Dành cho người mới</p>
+<h1>ChatGPT cho người mới bắt đầu</h1>
+<p class="lead" style="margin-top:32px">Dùng trợ lý AI để làm việc văn phòng nhanh hơn, chuẩn hơn và an toàn hơn</p>
+<div class="spacer"></div>
+<p class="cover-meta">Giảng viên: [Tên giảng viên] · [Ngày] · [Địa điểm]</p>
+<aside>Chào mừng học viên. Giới thiệu bản thân, mục đích buổi học: sau buổi này ai cũng có thể dùng ChatGPT cho công việc hằng ngày một cách tự tin và an toàn. Nhắc học viên mở sẵn trình duyệt, đăng nhập chatgpt.com nếu đã có tài khoản.</aside>
+</section>
+<section id="muc-tieu">
+<p class="eyebrow">Mở đầu</p>
+<h2>Mục tiêu và lịch trình buổi học</h2>
+<div class="grid2" style="grid-template-columns:5fr 6fr;gap:64px">
+<div>
+<h3>Sau buổi học, bạn có thể</h3>
+<ul class="list">
+<li>Hiểu ChatGPT là gì và giới hạn của nó</li>
+<li>Viết prompt rõ ràng, cho ra kết quả tốt</li>
+<li>Áp dụng vào email, báo cáo, dữ liệu, dịch thuật</li>
+<li>Dùng AI an toàn với dữ liệu công ty</li>
+</ul>
+</div>
+<table class="tbl">
+<tr><th>Nội dung</th><th>Thời lượng</th></tr>
+<tr><td>Mở đầu</td><td>15 phút</td></tr>
+<tr><td>Phần 1 · ChatGPT là gì?</td><td>40 phút</td></tr>
+<tr><td>Phần 2 · Viết prompt hiệu quả</td><td>55 phút</td></tr>
+<tr><td>Nghỉ giải lao</td><td>15 phút</td></tr>
+<tr><td>Phần 3 · Ứng dụng văn phòng</td><td>55 phút</td></tr>
+<tr><td>Phần 4 · An toàn &amp; trách nhiệm</td><td>20 phút</td></tr>
+<tr><td>Tổng kết &amp; hỏi đáp</td><td>10 phút</td></tr>
+</table>
+</div>
+<aside>Tổng thời lượng khoảng 3,5 giờ. Nhấn mạnh: buổi học thiên về thực hành, có 2 bài tập lớn. Khuyến khích học viên làm theo trên máy của mình trong lúc giảng viên demo.</aside>
+</section>
+<section id="khao-sat" class="alt">
+<p class="eyebrow">Khởi động · 5 phút</p>
+<h2>Bạn đang ở đâu với ChatGPT?</h2>
+<div class="grid3">
+<div class="card"><p class="num">A</p><h3>Chưa dùng bao giờ</h3><p>Nghe nhiều nhưng chưa thử, hoặc mới tạo tài khoản.</p></div>
+<div class="card"><p class="num">B</p><h3>Thỉnh thoảng dùng</h3><p>Hỏi vài câu, nhờ viết email, kết quả lúc hay lúc dở.</p></div>
+<div class="card"><p class="num">C</p><h3>Dùng hằng ngày</h3><p>Đã quen việc, muốn dùng sâu hơn và có hệ thống hơn.</p></div>
+</div>
+<p class="note">Giơ tay chọn A, B hoặc C, rồi chia sẻ: “Một việc tôi muốn AI làm giúp mình là…”</p>
+<aside>Hỏi nhanh bằng giơ tay. Ghi lên bảng 3–5 việc học viên muốn AI làm giúp; quay lại các việc này ở Phần 3 và Bài tập 2. Nếu đa số chọn A, đi chậm hơn ở slide “Bắt đầu sử dụng”.</aside>
+</section>
+<section id="p1" class="dark divider" data-transition="fade">
+<p class="part">01</p>
+<p class="eyebrow">Phần 1 · 40 phút</p>
+<h1>ChatGPT là gì?</h1>
+<p class="lead">AI tạo sinh, cách nó “nghĩ”, làm được gì và chưa làm được gì</p>
+<aside>Chuyển sang Phần 1. Mục tiêu: học viên có mô hình tư duy đúng về ChatGPT trước khi học cách dùng.</aside>
+</section>
+<section id="ai-la-gi">
+<p class="eyebrow">Phần 1 · Khái niệm</p>
+<h2>Ba khái niệm lồng vào nhau</h2>
+<div class="grid3">
+<div class="card"><p class="num">AI</p><h3>Trí tuệ nhân tạo</h3><p>Máy tính làm những việc cần “trí thông minh”: nhận diện khuôn mặt, gợi ý phim, lọc thư rác.</p></div>
+<div class="card"><p class="num">GenAI</p><h3>AI tạo sinh</h3><p>Nhánh AI tạo ra nội dung mới: văn bản, hình ảnh, âm thanh, video.</p></div>
+<div class="card"><p class="num">LLM</p><h3>Mô hình ngôn ngữ lớn</h3><p>AI tạo sinh chuyên về chữ, học từ lượng văn bản khổng lồ. ChatGPT được xây trên LLM.</p></div>
+</div>
+<p class="note">ChatGPT = giao diện trò chuyện của OpenAI, ra mắt tháng 11/2022, chạy trên các mô hình GPT.</p>
+<aside>Dùng ví dụ đời thường: AI như “cả ngành ẩm thực”, AI tạo sinh như “nấu ăn”, LLM như “một đầu bếp đã đọc hàng triệu công thức”. ChatGPT là nhà hàng nơi bạn gọi món với đầu bếp đó.</aside>
+</section>
+<section id="cach-hoat-dong">
+<p class="eyebrow">Phần 1 · Cách hoạt động</p>
+<h2>ChatGPT đoán từ tiếp theo, rất giỏi</h2>
+<div class="grid2" style="grid-template-columns:6fr 5fr;gap:64px">
+<div>
+<p class="label">Ví dụ</p>
+<div class="prompt"><p>“Hôm nay trời mưa, nhớ mang theo …”</p><p style="margin-top:20px;color:#9FD3BE">ô (85%) · áo mưa (12%) · dù (2%) …</p></div>
+<p class="note" style="margin-top:28px">Lặp lại hàng trăm lần mỗi giây, từng từ một, ta được cả một câu trả lời.</p>
+</div>
+<ul class="list">
+<li><b>Học trước:</b> đọc lượng văn bản khổng lồ từ sách, web</li>
+<li><b>Tinh chỉnh:</b> con người hướng dẫn cách trả lời hữu ích, an toàn</li>
+<li><b>Không phải bộ máy tra cứu:</b> trả lời từ “trí nhớ”, trừ khi bật tìm kiếm web</li>
+</ul>
+</div>
+<aside>Điểm cốt lõi: ChatGPT tạo câu trả lời nghe hợp lý nhất, chứ không “biết” sự thật như một cơ sở dữ liệu. Đây là lý do nó đôi khi bịa (ảo giác) — sẽ nói kỹ ở Phần 4. Các con số % chỉ minh họa.</aside>
+</section>
+<section id="lam-duoc-gi">
+<p class="eyebrow">Phần 1 · Năng lực</p>
+<h2>Làm tốt việc gì, cần cẩn thận ở đâu</h2>
+<div class="grid2">
+<div class="card"><h3>Làm tốt</h3>
+<ul class="list" style="font-size:28px">
+<li>Viết nháp, viết lại, đổi giọng văn</li>
+<li>Tóm tắt, rút ý chính từ tài liệu dài</li>
+<li>Dịch và giải thích khái niệm</li>
+<li>Brainstorm ý tưởng, lên dàn ý</li>
+<li>Gợi ý công thức Excel, phân tích file</li>
+</ul></div>
+<div class="card" style="border-color:#E8B9A2"><h3>Cần cẩn thận</h3>
+<ul class="list" style="font-size:28px">
+<li>Số liệu, ngày tháng, trích dẫn: có thể sai</li>
+<li>Tin tức mới: cần bật tìm kiếm web</li>
+<li>Pháp lý, y tế, tài chính: chỉ để tham khảo</li>
+<li>Không hiểu bối cảnh công ty nếu bạn không nói</li>
+<li>Quyết định cuối cùng: luôn là của bạn</li>
+</ul></div>
+</div>
+<aside>Nguyên tắc: coi ChatGPT như một trợ lý thực tập sinh rất nhanh và đọc rất nhiều — giao việc rõ ràng và luôn kiểm tra lại kết quả.</aside>
+</section>
+<section id="goi-tinh-nang">
+<p class="eyebrow">Phần 1 · Các gói</p>
+<h2>Chọn gói theo nhu cầu</h2>
+<table class="tbl">
+<tr><th style="width:22%">Gói</th><th>Phù hợp với</th></tr>
+<tr><td><b>Free</b></td><td>Dùng thử, việc nhẹ; giới hạn số tin nhắn và tải file</td></tr>
+<tr><td><b>Go</b></td><td>Cá nhân muốn nhiều lượt dùng hơn với chi phí thấp</td></tr>
+<tr><td><b>Plus</b></td><td>Cá nhân dùng thường xuyên; mô hình mạnh hơn, đủ tính năng</td></tr>
+<tr><td><b>Pro</b></td><td>Người dùng chuyên sâu, cần hạn mức cao nhất</td></tr>
+<tr><td><b>Business</b></td><td>Nhóm, công ty: quản trị tập trung, không dùng dữ liệu để huấn luyện theo mặc định</td></tr>
+<tr><td><b>Enterprise</b></td><td>Doanh nghiệp lớn: bảo mật, tuân thủ và quản trị nâng cao</td></tr>
+</table>
+<p class="note">Tên gói, giá và mô hình thay đổi thường xuyên: kiểm tra tại chatgpt.com/pricing trước buổi học.</p>
+<aside>Không cần nhớ giá. Thông điệp chính: dùng cho công việc có dữ liệu nội bộ thì nên dùng gói Business/Enterprise do công ty cấp. Trước buổi học, giảng viên mở trang pricing để cập nhật tên gói và tính năng mới nhất.</aside>
+</section>
+<section id="bat-dau" class="alt">
+<p class="eyebrow">Phần 1 · Demo</p>
+<h2>Bắt đầu sử dụng trong 4 bước</h2>
+<div class="grid4">
+<div class="card"><p class="num">1</p><h3>Truy cập</h3><p>Vào chatgpt.com hoặc tải ứng dụng ChatGPT trên điện thoại, máy tính.</p></div>
+<div class="card"><p class="num">2</p><h3>Đăng nhập</h3><p>Dùng email, tài khoản Google, Microsoft hoặc Apple.</p></div>
+<div class="card"><p class="num">3</p><h3>Làm quen</h3><p>Ô nhập câu hỏi, nút đính kèm file, chọn mô hình, lịch sử trò chuyện.</p></div>
+<div class="card"><p class="num">4</p><h3>Sắp xếp</h3><p>Mỗi chủ đề một cuộc trò chuyện; gom tài liệu theo dự án bằng Projects.</p></div>
+</div>
+<p class="note">Thử ngay: “Giới thiệu bản thân bạn trong 3 câu, bằng tiếng Việt.”</p>
+<aside>Demo trực tiếp trên màn hình: tạo cuộc trò chuyện mới, gửi câu hỏi thử, đổi tên cuộc trò chuyện, tạo một Project mẫu và tải lên một file. Cho học viên 3 phút làm theo.</aside>
+</section>
+<section id="so-sanh">
+<p class="eyebrow">Phần 1 · Bức tranh chung</p>
+<h2>ChatGPT và các trợ lý AI khác</h2>
+<table class="tbl">
+<tr><th style="width:26%">Công cụ</th><th style="width:22%">Đơn vị</th><th>Điểm nổi bật</th></tr>
+<tr><td><b>ChatGPT</b></td><td>OpenAI</td><td>Phổ biến nhất, nhiều tính năng: ảnh, giọng nói, GPTs</td></tr>
+<tr><td><b>Claude</b></td><td>Anthropic</td><td>Viết và phân tích tài liệu dài, lập trình</td></tr>
+<tr><td><b>Gemini</b></td><td>Google</td><td>Gắn với Gmail, Google Docs, Drive</td></tr>
+<tr><td><b>Copilot</b></td><td>Microsoft</td><td>Gắn với Word, Excel, Outlook, Teams</td></tr>
+</table>
+<p class="note">Kỹ năng viết prompt trong khóa học dùng được cho mọi công cụ. Ở công ty, hãy dùng công cụ đã được phê duyệt.</p>
+<aside>Giữ trung lập, không xếp hạng. Các công cụ cập nhật liên tục; điểm quan trọng là cách giao việc cho AI giống nhau. Hỏi học viên công ty đang cho phép dùng công cụ nào.</aside>
+</section>
+<section id="p2" class="dark divider" data-transition="fade">
+<p class="part">02</p>
+<p class="eyebrow">Phần 2 · 55 phút</p>
+<h1>Viết prompt hiệu quả</h1>
+<p class="lead">Kỹ năng quan trọng nhất: giao việc cho AI rõ như giao việc cho đồng nghiệp</p>
+<aside>Phần trọng tâm của buổi học. Mọi ứng dụng ở Phần 3 đều dựa trên kỹ năng này.</aside>
+</section>
+<section id="prompt-la-gi">
+<p class="eyebrow">Phần 2 · Prompt</p>
+<h2>Prompt là lời giao việc</h2>
+<p class="lead" style="margin-bottom:56px">Hãy viết như khi giao việc cho một nhân viên mới rất giỏi nhưng chưa biết gì về công ty bạn.</p>
+<div class="grid3">
+<div class="card"><h3>Rõ việc</h3><p>Muốn làm gì, cho ai, để làm gì.</p></div>
+<div class="card"><h3>Đủ bối cảnh</h3><p>Thông tin nền mà AI không thể tự biết.</p></div>
+<div class="card"><h3>Có tiêu chí</h3><p>Độ dài, định dạng, giọng văn mong muốn.</p></div>
+</div>
+<aside>Câu hỏi gợi mở: nếu sếp chỉ nói “viết cho anh cái email” thì bạn có viết đúng ý không? AI cũng vậy. Kết quả kém thường do prompt thiếu thông tin chứ không phải do AI kém.</aside>
+</section>
+<section id="cong-thuc">
+<p class="eyebrow">Phần 2 · Công thức</p>
+<h2>Công thức 5 thành phần</h2>
+<div class="grid4" style="grid-template-columns:repeat(5,1fr);gap:24px">
+<div class="card" style="padding:28px"><p class="num">1</p><h3>Vai trò</h3><p>AI đóng vai ai?</p></div>
+<div class="card" style="padding:28px"><p class="num">2</p><h3>Nhiệm vụ</h3><p>Cần làm gì cụ thể?</p></div>
+<div class="card" style="padding:28px"><p class="num">3</p><h3>Bối cảnh</h3><p>Cho ai, vì sao, dữ liệu gì?</p></div>
+<div class="card" style="padding:28px"><p class="num">4</p><h3>Định dạng</h3><p>Bảng, gạch đầu dòng, số chữ?</p></div>
+<div class="card" style="padding:28px"><p class="num">5</p><h3>Giọng văn</h3><p>Trang trọng, thân thiện?</p></div>
+</div>
+<p class="label" style="margin-top:44px">Ví dụ</p>
+<div class="prompt"><p>Bạn là <b>chuyên viên nhân sự</b>. Hãy <b>viết thông báo</b> về lịch nghỉ Tết 2027 <b>gửi toàn thể nhân viên</b>, công ty nghỉ từ [ngày] đến [ngày]. Trình bày <b>dưới 150 chữ, có 3 gạch đầu dòng</b>, giọng <b>ấm áp, chuyên nghiệp</b>.</p></div>
+<aside>Không cần đủ cả 5 thành phần mọi lúc; việc càng quan trọng càng nên đủ. Chỉ vào từng phần in đậm trong ví dụ để học viên thấy mỗi thành phần nằm ở đâu.</aside>
+</section>
+<section id="kem-vs-tot" class="alt">
+<p class="eyebrow">Phần 2 · Trước và sau</p>
+<h2>Cùng một việc, hai cách hỏi</h2>
+<div class="grid2" style="grid-template-columns:2fr 3fr;align-items:start">
+<div>
+<p class="label">Prompt kém</p>
+<div class="prompt light"><p>Viết bài giới thiệu sản phẩm.</p></div>
+<p class="note">Kết quả: chung chung, không đúng sản phẩm, không đúng khách hàng.</p>
+</div>
+<div>
+<p class="label">Prompt tốt</p>
+<div class="prompt"><p>Bạn là chuyên viên marketing. Viết bài đăng Facebook giới thiệu bình giữ nhiệt [Tên SP] cho dân văn phòng 25–35 tuổi. Điểm nổi bật: giữ nóng 12 giờ, nắp chống tràn, giá [___]. Khoảng 120 chữ, giọng trẻ trung, kết thúc bằng lời kêu gọi đặt hàng và 3 hashtag.</p></div>
+</div>
+</div>
+<aside>Demo trực tiếp cả hai prompt, chiếu kết quả cạnh nhau. Hỏi học viên: bản nào dùng được ngay? Bản thứ hai thêm được những thành phần nào của công thức?</aside>
+</section>
+<section id="vi-du-mau">
+<p class="eyebrow">Phần 2 · Kỹ thuật</p>
+<h2>Cho ví dụ mẫu và chỉ rõ định dạng</h2>
+<div class="grid2" style="grid-template-columns:3fr 2fr;gap:56px;align-items:start">
+<div>
+<p class="label">Cho ví dụ mẫu</p>
+<div class="prompt"><p>Viết lời cảm ơn khách hàng theo phong cách mẫu sau:</p><p style="margin-top:16px;color:#9FD3BE">“Cảm ơn chị Lan đã tin chọn chúng tôi suốt 3 năm qua. Hẹn gặp chị ở mùa sale tới nhé!”</p><p style="margin-top:16px">Khách: anh Minh, mua hàng lần đầu, đơn văn phòng phẩm.</p></div>
+</div>
+<div>
+<p class="label">Chỉ rõ định dạng</p>
+<ul class="list" style="font-size:28px">
+<li>“Trình bày dạng bảng 3 cột: …”</li>
+<li>“Tối đa 5 gạch đầu dòng”</li>
+<li>“Dưới 100 chữ”</li>
+<li>“Có tiêu đề và kết luận”</li>
+<li>“Xuất ra dạng có thể dán vào Excel”</li>
+</ul>
+</div>
+</div>
+<aside>Ví dụ mẫu (few-shot) giúp AI bắt chước đúng giọng văn và độ dài mà mô tả bằng lời rất khó diễn đạt. Định dạng rõ ràng giúp kết quả dùng được ngay, không phải chỉnh lại.</aside>
+</section>
+<section id="tinh-chinh" class="alt">
+<p class="eyebrow">Phần 2 · Hội thoại</p>
+<h2>Tinh chỉnh qua nhiều lượt hỏi</h2>
+<div class="grid4">
+<div class="card"><p class="num">1</p><p>“Ngắn lại, còn khoảng 80 chữ.”</p></div>
+<div class="card"><p class="num">2</p><p>“Trang trọng hơn, bỏ biểu tượng cảm xúc.”</p></div>
+<div class="card"><p class="num">3</p><p>“Thêm một câu xin lỗi vì giao hàng chậm.”</p></div>
+<div class="card"><p class="num">4</p><p>“Gợi ý 3 tiêu đề email để tôi chọn.”</p></div>
+</div>
+<div class="grid2" style="margin-top:48px">
+<p><b>Lạc đề?</b> Sửa lại tin nhắn trước đó thay vì tranh luận tiếp.</p>
+<p><b>Chuyển chủ đề?</b> Mở cuộc trò chuyện mới cho kết quả gọn hơn.</p>
+</div>
+<aside>Demo: lấy email ở slide trước, tinh chỉnh qua 4 lượt. Chỉ cho học viên nút sửa (edit) tin nhắn và nút tạo lại câu trả lời. Cuộc trò chuyện quá dài dễ làm AI “quên” yêu cầu ban đầu.</aside>
+</section>
+<section id="hoi-lai">
+<p class="eyebrow">Phần 2 · Mẹo nâng cao</p>
+<h2>Để ChatGPT hỏi lại và tự kiểm tra</h2>
+<div class="grid3">
+<div class="card"><h3>Hỏi lại bạn</h3><p>“Trước khi làm, hãy hỏi tôi tối đa 5 câu để hiểu rõ yêu cầu.”</p></div>
+<div class="card"><h3>Tự rà soát</h3><p>“Đọc lại câu trả lời: chỗ nào có thể sai, thiếu hoặc chưa rõ?”</p></div>
+<div class="card"><h3>Phản biện</h3><p>“Đóng vai sếp khó tính, chỉ ra 3 điểm yếu của kế hoạch này.”</p></div>
+</div>
+<p class="note">Dùng khi bạn chưa biết phải cung cấp thông tin gì, hoặc khi kết quả quan trọng.</p>
+<aside>Ba câu này giúp người mới không cần viết prompt hoàn hảo ngay từ đầu: để AI dẫn dắt bằng câu hỏi. Lưu ý tự rà soát giúp phát hiện lỗi nhưng không thay được việc bạn kiểm chứng.</aside>
+</section>
+<section id="custom-memory">
+<p class="eyebrow">Phần 2 · Cá nhân hóa</p>
+<h2>Để ChatGPT hiểu bạn từ đầu</h2>
+<div class="grid2" style="align-items:start">
+<div class="card"><h3>Hướng dẫn tùy chỉnh</h3><p>Cài đặt → Cá nhân hóa. Mô tả bạn là ai và muốn trả lời ra sao; áp dụng cho mọi cuộc trò chuyện mới.</p>
+<div class="prompt" style="margin-top:24px;font-size:26px"><p>Tôi là trưởng nhóm kinh doanh tại Hà Nội. Luôn trả lời bằng tiếng Việt, ngắn gọn, ưu tiên gạch đầu dòng.</p></div></div>
+<div class="card"><h3>Bộ nhớ (Memory)</h3><p>ChatGPT có thể ghi nhớ thông tin bạn chia sẻ qua các cuộc trò chuyện.</p>
+<ul class="list" style="font-size:28px;margin-top:20px">
+<li>Xem, xóa hoặc tắt trong Cài đặt</li>
+<li>Muốn không lưu gì: dùng Trò chuyện tạm thời (Temporary Chat)</li>
+</ul></div>
+</div>
+<aside>Demo phần Cài đặt → Cá nhân hóa. Nhắc: không ghi thông tin nhạy cảm vào hướng dẫn tùy chỉnh hay bộ nhớ. Vị trí menu có thể thay đổi theo phiên bản; kiểm tra trước buổi học.</aside>
+</section>
+<section id="bai-tap-1" class="alt">
+<p class="eyebrow">Bài tập 1 · 15 phút · Cá nhân</p>
+<h2>Nâng cấp 3 prompt kém</h2>
+<table class="tbl">
+<tr><th style="width:12%">#</th><th>Prompt kém</th><th style="width:40%">Gợi ý bổ sung</th></tr>
+<tr><td>1</td><td>“Viết email xin nghỉ phép.”</td><td>Gửi ai, nghỉ mấy ngày, lý do, ai làm thay</td></tr>
+<tr><td>2</td><td>“Tóm tắt cuộc họp.”</td><td>Dán nội dung, tóm cho ai, định dạng việc cần làm</td></tr>
+<tr><td>3</td><td>“Cho tôi ý tưởng quà Tết.”</td><td>Tặng ai, ngân sách, số lượng, hình ảnh công ty</td></tr>
+</table>
+<p class="note"><b>Cách làm:</b> viết lại theo công thức 5 thành phần → chạy thử → so sánh kết quả với prompt gốc → chia sẻ bản tốt nhất.</p>
+<aside>10 phút làm, 5 phút chia sẻ. Mời 2–3 học viên đọc prompt của mình; cả lớp góp ý xem còn thiếu thành phần nào. Khen những prompt có bối cảnh cụ thể.</aside>
+</section>
+<section id="nghi" class="statement" data-transition="fade">
+<p class="eyebrow" style="color:#FBE9DF">Giải lao</p>
+<h1>Nghỉ 15 phút</h1>
+<p class="lead">Thử hỏi ChatGPT: “Gợi ý 3 bài giãn cơ 2 phút cho dân văn phòng.”</p>
+<aside>Nhắc giờ quay lại. Trong giờ nghỉ, giảng viên chuẩn bị file mẫu (PDF, Excel) cho phần demo tiếp theo.</aside>
+</section>
+<section id="p3" class="dark divider" data-transition="fade">
+<p class="part">03</p>
+<p class="eyebrow">Phần 3 · 55 phút</p>
+<h1>Ứng dụng trong công việc văn phòng</h1>
+<p class="lead">Tám tình huống quen thuộc, mỗi tình huống một prompt mẫu mang về dùng ngay</p>
+<aside>Mỗi slide trong phần này có một prompt mẫu. Demo nhanh 3–4 tình huống phù hợp nhất với lớp (dựa vào khảo sát đầu giờ), các tình huống còn lại để học viên tự thử.</aside>
+</section>
+<section id="email">
+<p class="eyebrow">Phần 3 · Tình huống 1</p>
+<h2>Viết và chỉnh sửa email</h2>
+<div class="grid2" style="grid-template-columns:2fr 3fr;gap:64px;align-items:start">
+<ul class="list">
+<li>Email trang trọng gửi đối tác</li>
+<li>Từ chối khéo, đòi công nợ lịch sự</li>
+<li>Nhắc việc, xác nhận lịch họp</li>
+<li>Sửa lỗi chính tả, làm gọn email bạn đã viết</li>
+</ul>
+<div>
+<p class="label">Prompt mẫu</p>
+<div class="prompt"><p>Viết email gửi anh Tuấn, khách hàng lâu năm, để từ chối khéo đề nghị giảm giá thêm 15%. Giải thích giá đã gồm bảo hành 2 năm. Đề xuất thay thế: miễn phí vận chuyển. Giọng lịch sự, giữ quan hệ, dưới 150 chữ. Gợi ý 2 tiêu đề.</p></div>
+</div>
+</div>
+<aside>Demo trực tiếp. Sau đó thử thêm: dán một email “nóng” và yêu cầu “viết lại cho bình tĩnh, chuyên nghiệp”. Nhắc: xóa thông tin nhạy cảm (số hợp đồng, số tiền thật) nếu không dùng gói doanh nghiệp.</aside>
+</section>
+<section id="tom-tat" class="alt">
+<p class="eyebrow">Phần 3 · Tình huống 2</p>
+<h2>Tóm tắt tài liệu và biên bản họp</h2>
+<div class="grid2" style="grid-template-columns:2fr 3fr;gap:64px;align-items:start">
+<ul class="list">
+<li>Đính kèm file PDF, Word, hoặc dán văn bản</li>
+<li>Tóm theo người đọc: sếp, khách hàng, nhóm</li>
+<li>Rút ra việc cần làm, người phụ trách, hạn</li>
+<li>Hỏi đáp tiếp về nội dung tài liệu</li>
+</ul>
+<div>
+<p class="label">Prompt mẫu</p>
+<div class="prompt"><p>Đây là ghi chép cuộc họp dự án hôm nay [dán nội dung]. Hãy:</p><p>1. Tóm tắt 5 ý chính cho giám đốc đọc trong 1 phút.</p><p>2. Lập bảng: Việc cần làm · Người phụ trách · Hạn chót.</p><p>3. Liệt kê các vấn đề còn bỏ ngỏ.</p></div>
+</div>
+</div>
+<aside>Demo với một file PDF mẫu (không chứa dữ liệu thật). Nhấn mạnh: với tài liệu dài, nên hỏi lại “trang nào nói điều này?” để kiểm chứng.</aside>
+</section>
+<section id="excel">
+<p class="eyebrow">Phần 3 · Tình huống 3</p>
+<h2>Excel và dữ liệu</h2>
+<div class="grid2" style="grid-template-columns:2fr 3fr;gap:64px;align-items:start">
+<ul class="list">
+<li>Viết và giải thích công thức</li>
+<li>Tải file Excel, CSV lên để phân tích</li>
+<li>Vẽ biểu đồ, tìm xu hướng, số bất thường</li>
+<li>Làm sạch, chuẩn hóa dữ liệu</li>
+</ul>
+<div>
+<p class="label">Prompt mẫu</p>
+<div class="prompt"><p>Cột A là tên nhân viên, cột B là doanh số tháng, cột C là chỉ tiêu. Viết công thức Excel cho cột D: ghi “Đạt” nếu doanh số ≥ chỉ tiêu, ngược lại ghi “Chưa đạt”. Giải thích từng phần công thức.</p></div>
+<div class="prompt light" style="margin-top:24px"><p>[Đính kèm file] Tổng hợp doanh số theo khu vực, vẽ biểu đồ cột và nêu 3 nhận xét.</p></div>
+</div>
+</div>
+<aside>Demo với file Excel mẫu. Luôn kiểm tra lại vài con số bằng tay: AI có thể đọc nhầm cột hoặc tính sai khi dữ liệu không sạch.</aside>
+</section>
+<section id="bao-cao" class="alt">
+<p class="eyebrow">Phần 3 · Tình huống 4</p>
+<h2>Báo cáo, đề xuất và thuyết trình</h2>
+<div class="grid2" style="grid-template-columns:2fr 3fr;gap:64px;align-items:start">
+<ul class="list">
+<li>Lên dàn ý trước, viết chi tiết sau</li>
+<li>Viết lại cho rõ ràng, mạch lạc hơn</li>
+<li>Gợi ý cấu trúc slide và lời thuyết trình</li>
+<li>Soạn sẵn câu hỏi người nghe có thể hỏi</li>
+</ul>
+<div>
+<p class="label">Prompt mẫu</p>
+<div class="prompt"><p>Tôi cần đề xuất mua phần mềm quản lý kho trình ban giám đốc. Lý do: kiểm kho thủ công mất 3 ngày mỗi tháng, hay sai lệch. Hãy lập dàn ý đề xuất 1 trang gồm: vấn đề, giải pháp, chi phí – lợi ích, lộ trình. Sau đó liệt kê 5 câu hỏi ban giám đốc có thể đặt ra.</p></div>
+</div>
+</div>
+<aside>Mẹo: làm theo hai bước (dàn ý → nội dung) cho kết quả tốt hơn viết một lần. Mọi con số trong báo cáo phải lấy từ dữ liệu thật của bạn, không để AI tự điền.</aside>
+</section>
+<section id="dich-thuat">
+<p class="eyebrow">Phần 3 · Tình huống 5</p>
+<h2>Dịch thuật và bản địa hóa</h2>
+<div class="grid2" style="grid-template-columns:2fr 3fr;gap:64px;align-items:start">
+<ul class="list">
+<li>Dịch Việt ↔ Anh giữ đúng giọng văn</li>
+<li>Giải thích thuật ngữ chuyên ngành</li>
+<li>Sửa tiếng Anh bạn viết cho tự nhiên</li>
+<li>Bản địa hóa nội dung cho thị trường khác</li>
+</ul>
+<div>
+<p class="label">Prompt mẫu</p>
+<div class="prompt"><p>Dịch email sau sang tiếng Anh thương mại, giọng lịch sự, tự nhiên như người bản ngữ. Giữ nguyên tên riêng và số liệu. Sau bản dịch, liệt kê các cụm từ bạn đã chọn cách diễn đạt khác so với dịch sát nghĩa và giải thích lý do.</p><p style="margin-top:16px;color:#9FD3BE">[dán email tiếng Việt]</p></div>
+</div>
+</div>
+<aside>Hợp đồng, tài liệu pháp lý: AI chỉ hỗ trợ bản nháp, cần người có chuyên môn rà soát. Thử thêm: “Đọc đoạn tiếng Anh tôi viết, sửa lỗi và giải thích từng lỗi” để vừa làm vừa học.</aside>
+</section>
+<section id="brainstorm" class="alt">
+<p class="eyebrow">Phần 3 · Tình huống 6</p>
+<h2>Brainstorm ý tưởng và lên kế hoạch</h2>
+<div class="grid2" style="grid-template-columns:2fr 3fr;gap:64px;align-items:start">
+<ul class="list">
+<li>Ý tưởng sự kiện, chương trình khuyến mãi</li>
+<li>Nội dung mạng xã hội, slogan</li>
+<li>Kế hoạch dự án, lịch công việc</li>
+<li>Đánh giá ưu, nhược điểm các phương án</li>
+</ul>
+<div>
+<p class="label">Prompt mẫu</p>
+<div class="prompt"><p>Công ty 50 người, ngân sách [___] đồng, cần tổ chức hoạt động gắn kết cuối năm trong 1 ngày tại Hà Nội. Đưa ra 5 ý tưởng khác nhau. Lập bảng so sánh: chi phí ước tính, mức độ hấp dẫn, độ khó tổ chức. Đề xuất phương án tốt nhất và lý do.</p></div>
+</div>
+</div>
+<aside>Mẹo: xin nhiều ý tưởng (10–20) rồi lọc; yêu cầu “ý tưởng khác thường hơn” nếu kết quả quá quen thuộc. Chi phí ước tính của AI chỉ để tham khảo, cần báo giá thực tế.</aside>
+</section>
+<section id="tim-kiem">
+<p class="eyebrow">Phần 3 · Tình huống 7</p>
+<h2>Tìm thông tin có nguồn</h2>
+<div class="grid2" style="grid-template-columns:2fr 3fr;gap:64px;align-items:start">
+<ul class="list">
+<li>Bật tìm kiếm web cho tin mới, giá cả, quy định</li>
+<li>Yêu cầu dẫn nguồn cho từng ý</li>
+<li>Bấm vào nguồn để tự đọc lại</li>
+<li>Nghiên cứu sâu (deep research) cho chủ đề lớn</li>
+</ul>
+<div>
+<p class="label">Prompt mẫu</p>
+<div class="prompt"><p>Tìm trên web các quy định mới nhất về thời gian làm thêm giờ tại Việt Nam. Tóm tắt dưới dạng gạch đầu dòng, ghi rõ văn bản pháp luật và đường dẫn nguồn cho từng ý. Nếu không chắc chắn điều gì, hãy nói rõ.</p></div>
+<p class="note">Nguồn chính thống trước tiên: trang của cơ quan nhà nước, doanh nghiệp, báo uy tín.</p>
+</div>
+</div>
+<aside>Demo: so sánh câu trả lời có và không bật tìm kiếm web. Mở thử một đường dẫn nguồn để xem nội dung có thật sự khớp không. AI có thể tóm tắt sai cả khi dẫn nguồn đúng.</aside>
+</section>
+<section id="hinh-anh-giong-noi" class="alt">
+<p class="eyebrow">Phần 3 · Tình huống 8</p>
+<h2>Hình ảnh và giọng nói</h2>
+<div class="grid2">
+<div class="card"><h3>Tạo và đọc hình ảnh</h3><p>Tạo ảnh minh họa cho bài đăng, slide; chụp ảnh hóa đơn, bảng biểu, màn hình lỗi để ChatGPT đọc và giải thích.</p>
+<div class="prompt" style="margin-top:24px;font-size:26px"><p>Vẽ ảnh minh họa phẳng, tông xanh lá, cảnh nhóm văn phòng ăn mừng hoàn thành dự án, khổ ngang.</p></div></div>
+<div class="card"><h3>Trò chuyện bằng giọng nói</h3><p>Nói chuyện trực tiếp trên ứng dụng điện thoại: luyện phỏng vấn, luyện tiếng Anh, động não khi đang di chuyển.</p>
+<div class="prompt" style="margin-top:24px;font-size:26px"><p>Hãy đóng vai nhà tuyển dụng, phỏng vấn tôi vị trí kế toán bằng tiếng Anh, mỗi lần hỏi một câu.</p></div></div>
+</div>
+<aside>Demo nhanh tạo ảnh. Lưu ý: ảnh AI không dùng cho logo, nhận diện thương hiệu khi chưa kiểm tra bản quyền; không dùng ảnh giả người thật. Chế độ giọng nói nên demo bằng điện thoại chiếu lên màn hình.</aside>
+</section>
+<section id="bai-tap-2" class="dark">
+<p class="eyebrow">Bài tập 2 · 20 phút · Nhóm 3–4 người</p>
+<h2>Giải một việc thật của bạn</h2>
+<div class="grid4">
+<div class="card" style="background:#1C443C;border-color:#2E5A50"><p class="num" style="color:#F0A27F">1</p><h3>Chọn việc</h3><p style="color:#CFE3DB">Một việc thật trong tuần của một thành viên.</p></div>
+<div class="card" style="background:#1C443C;border-color:#2E5A50"><p class="num" style="color:#F0A27F">2</p><h3>Viết prompt</h3><p style="color:#CFE3DB">Dùng công thức 5 thành phần, bỏ dữ liệu nhạy cảm.</p></div>
+<div class="card" style="background:#1C443C;border-color:#2E5A50"><p class="num" style="color:#F0A27F">3</p><h3>Tinh chỉnh</h3><p style="color:#CFE3DB">Ít nhất 3 lượt hỏi tiếp để kết quả dùng được.</p></div>
+<div class="card" style="background:#1C443C;border-color:#2E5A50"><p class="num" style="color:#F0A27F">4</p><h3>Trình bày</h3><p style="color:#CFE3DB">2 phút: prompt, kết quả, thời gian tiết kiệm.</p></div>
+</div>
+<p class="note" style="color:#CFE3DB">Gợi ý: báo cáo tuần, email khách hàng, kế hoạch sự kiện, phân tích bảng số liệu, nội dung đào tạo.</p>
+<aside>Chia nhóm, phát giấy hoặc tài liệu chung để ghi prompt. 12 phút làm, 8 phút cho 3–4 nhóm trình bày. Giảng viên đi quanh hỗ trợ, nhắc các nhóm không dán dữ liệu thật của công ty.</aside>
+</section>
+<section id="p4" class="dark divider" data-transition="fade">
+<p class="part">04</p>
+<p class="eyebrow">Phần 4 · 20 phút</p>
+<h1>Dùng an toàn và có trách nhiệm</h1>
+<p class="lead">Ảo giác, bảo mật dữ liệu, bản quyền và đạo đức nơi công sở</p>
+<aside>Phần ngắn nhưng quan trọng nhất về rủi ro. Có thể liên hệ chính sách sử dụng AI của chính công ty học viên.</aside>
+</section>
+<section id="ao-giac">
+<p class="eyebrow">Phần 4 · Rủi ro số 1</p>
+<h2>“Ảo giác”: trả lời tự tin nhưng sai</h2>
+<div class="grid2" style="gap:56px">
+<div class="card"><h3>Dấu hiệu cần nghi ngờ</h3>
+<ul class="list" style="font-size:28px">
+<li>Số liệu, ngày tháng rất cụ thể không rõ nguồn</li>
+<li>Trích dẫn luật, sách, bài báo</li>
+<li>Tên người, công ty, đường dẫn web</li>
+<li>Câu trả lời “quá hoàn hảo”</li>
+</ul></div>
+<div class="card"><h3>Cách kiểm chứng</h3>
+<ul class="list" style="font-size:28px">
+<li>Hỏi: “Nguồn nào? Bạn chắc chắn đến đâu?”</li>
+<li>Bật tìm kiếm web, mở nguồn ra đọc</li>
+<li>Đối chiếu tài liệu gốc, hỏi chuyên gia</li>
+<li>Càng quan trọng, càng phải kiểm tra kỹ</li>
+</ul></div>
+</div>
+<aside>Nhắc lại slide “đoán từ tiếp theo”: AI tạo ra câu nghe hợp lý, không phải câu chắc chắn đúng. Có thể demo: hỏi về một cuốn sách không tồn tại và xem AI phản ứng ra sao (kết quả không phải lúc nào cũng bịa, nhưng là bài học tốt).</aside>
+</section>
+<section id="bao-mat" class="alt">
+<p class="eyebrow">Phần 4 · Bảo mật</p>
+<h2>Không dán những gì bạn không muốn lộ</h2>
+<div class="grid2" style="gap:56px;align-items:start">
+<div>
+<h3>Không đưa vào ChatGPT cá nhân</h3>
+<ul class="list">
+<li>Thông tin cá nhân khách hàng, nhân viên</li>
+<li>Hợp đồng, báo giá, số liệu tài chính nội bộ</li>
+<li>Mật khẩu, mã truy cập, tài khoản</li>
+<li>Bí mật kinh doanh, mã nguồn</li>
+</ul>
+</div>
+<div class="card">
+<h3>Cách làm an toàn</h3>
+<p>Thay tên thật bằng [Khách hàng A], làm tròn số liệu.</p>
+<p style="margin-top:16px">Tắt “Cải thiện mô hình cho mọi người” trong Cài đặt → Kiểm soát dữ liệu.</p>
+<p style="margin-top:16px">Dùng Trò chuyện tạm thời cho việc nhạy cảm.</p>
+<p style="margin-top:16px">Ưu tiên tài khoản Business/Enterprise do công ty cấp.</p>
+</div>
+</div>
+<aside>Giải thích: với tài khoản cá nhân, nội dung trò chuyện có thể được dùng để cải thiện mô hình nếu không tắt cài đặt. Gói Business/Enterprise mặc định không dùng dữ liệu để huấn luyện. Luôn tuân thủ quy định của công ty, kể cả khi chúng chặt hơn hướng dẫn này. Kiểm tra lại tên menu theo phiên bản hiện tại.</aside>
+</section>
+<section id="ban-quyen">
+<p class="eyebrow">Phần 4 · Đạo đức</p>
+<h2>Bản quyền, minh bạch và trách nhiệm</h2>
+<div class="grid3">
+<div class="card"><h3>Bạn chịu trách nhiệm</h3><p>Nội dung gửi đi mang tên bạn. AI soạn nháp, bạn duyệt và chịu trách nhiệm cuối cùng.</p></div>
+<div class="card"><h3>Minh bạch</h3><p>Nói rõ khi AI đóng góp phần lớn, nhất là với báo cáo, nghiên cứu, nội dung xuất bản.</p></div>
+<div class="card"><h3>Tôn trọng bản quyền</h3><p>Không nhờ AI chép lại tác phẩm, logo, hình ảnh có bản quyền; kiểm tra trước khi dùng thương mại.</p></div>
+</div>
+<p class="note">Không dùng AI để giả mạo người thật, viết đánh giá giả hay ra quyết định về con người mà không có người xem xét.</p>
+<aside>Gắn với quy định của công ty và pháp luật hiện hành. Câu hỏi thảo luận: “Bạn có ngại khi đồng nghiệp biết email này do AI viết không? Vì sao?”</aside>
+</section>
+<section id="checklist" class="alt">
+<p class="eyebrow">Phần 4 · Mang về</p>
+<h2>10 điều khi dùng ChatGPT ở công ty</h2>
+<div class="grid2" style="gap:64px">
+<ol class="list" style="font-size:28px">
+<li>Dùng công cụ công ty cho phép</li>
+<li>Không dán dữ liệu mật, dữ liệu cá nhân</li>
+<li>Ẩn danh tên, làm tròn số liệu</li>
+<li>Giao việc rõ: đủ 5 thành phần</li>
+<li>Tinh chỉnh qua nhiều lượt</li>
+</ol>
+<ol class="list" style="font-size:28px" start="6">
+<li>Kiểm chứng số liệu, trích dẫn, luật</li>
+<li>Bật tìm kiếm web cho thông tin mới</li>
+<li>Đọc lại toàn bộ trước khi gửi</li>
+<li>Minh bạch khi AI đóng góp nhiều</li>
+<li>Quyết định cuối cùng là của bạn</li>
+</ol>
+</div>
+<aside>Gợi ý in checklist này thành tờ A5 phát cho học viên hoặc dán cạnh bàn làm việc.</aside>
+</section>
+<section id="tong-ket">
+<p class="eyebrow">Tổng kết</p>
+<h2>Bốn điều cần nhớ</h2>
+<div class="grid2" style="grid-template-columns:5fr 6fr;gap:64px;align-items:start">
+<ol class="list">
+<li><b>Hiểu đúng:</b> AI đoán câu hợp lý, không phải luôn đúng</li>
+<li><b>Giao việc rõ:</b> vai trò, nhiệm vụ, bối cảnh, định dạng, giọng văn</li>
+<li><b>Hỏi tiếp:</b> tinh chỉnh đến khi dùng được</li>
+<li><b>An toàn:</b> bảo vệ dữ liệu, kiểm chứng, minh bạch</li>
+</ol>
+<div>
+<p class="label">Mẫu prompt mang về</p>
+<div class="prompt"><p>Bạn là <span style="color:#9FD3BE">[vai trò]</span>.</p><p>Hãy <span style="color:#9FD3BE">[nhiệm vụ]</span> cho <span style="color:#9FD3BE">[người đọc]</span>.</p><p>Bối cảnh: <span style="color:#9FD3BE">[thông tin nền, dữ liệu]</span>.</p><p>Trình bày: <span style="color:#9FD3BE">[định dạng, độ dài]</span>, giọng <span style="color:#9FD3BE">[giọng văn]</span>.</p><p>Nếu thiếu thông tin, hãy hỏi tôi trước.</p></div>
+</div>
+</div>
+<aside>Ôn lại nhanh bằng cách hỏi học viên: “Điều nào bạn sẽ áp dụng ngay ngày mai?” Gửi bộ slide sau buổi học để học viên giữ lại các prompt mẫu ở Phần 3.</aside>
+</section>
+<section id="hoi-dap" class="dark">
+<div class="spacer"></div>
+<p class="eyebrow">Kết thúc</p>
+<h1>Hỏi đáp</h1>
+<p class="lead" style="color:#CFE3DB;margin-top:32px">Cảm ơn các bạn đã tham gia!</p>
+<div class="spacer"></div>
+<div class="grid3" style="font-size:26px;color:#CFE3DB">
+<p><b style="color:#F7F5EF">Trợ giúp chính thức</b><br>help.openai.com</p>
+<p><b style="color:#F7F5EF">Quy định nội bộ</b><br>[Chính sách sử dụng AI của công ty]</p>
+<p><b style="color:#F7F5EF">Liên hệ giảng viên</b><br>[Email / Zalo]</p>
+</div>
+<aside>Dành 10 phút hỏi đáp. Thu thập phản hồi buổi học (form khảo sát nếu có). Nhắc học viên thực hành mỗi ngày một việc nhỏ trong tuần đầu tiên.</aside>
+</section>
+</div></div>
+<div id="notes"></div>
+<div id="bar">
+  <a href="../" title="Danh sách khóa học">← Khóa học</a>
+  <button id="prev" aria-label="Slide trước">‹</button>
+  <span id="pos"></span>
+  <button id="next" aria-label="Slide sau">›</button>
+  <span class="grow"></span>
+  <button id="nb" title="Ghi chú giảng viên (N)">Ghi chú</button>
+  <button id="fs" title="Toàn màn hình (F)">Toàn màn hình</button>
+</div>
+<script>
+(function(){
+  var S=[].slice.call(document.querySelectorAll('#deck>section')),i=0,deck=document.getElementById('deck');
+  function fit(){var st=document.getElementById('stage'),k=Math.min(st.clientWidth/1920,st.clientHeight/1080);deck.style.transform='scale('+k+')';}
+  function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,j){s.classList.toggle('on',j===i);});
+    document.getElementById('pos').textContent=(i+1)+' / '+S.length;
+    var a=S[i].querySelector('aside');document.getElementById('notes').textContent=a?a.textContent:'(Không có ghi chú)';
+    if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));}
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.getElementById('nb').onclick=function(){document.body.classList.toggle('shownotes')};
+  document.getElementById('fs').onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+  document.addEventListener('keydown',function(e){var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(i+1)}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(i-1)}
+    else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+    else if(k==='n'||k==='N')document.body.classList.toggle('shownotes');
+    else if(k==='f'||k==='F')document.getElementById('fs').click();});
+  var x0=null;document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)go(i+(d<0?1:-1));x0=null});
+  document.getElementById('stage').addEventListener('click',function(e){if(e.target.closest('a'))return;go(i+(e.clientX>innerWidth/2?1:-1))});
+  addEventListener('resize',fit);fit();go((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>
