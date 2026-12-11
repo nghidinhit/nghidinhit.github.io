@@ -1,0 +1,29 @@
+[
+  {
+    "file": "claude-tu-a-den-z-slides.html",
+    "title": "Claude từ A đến Z",
+    "desc": "Khóa học cho người mới bắt đầu: AI là gì, làm quen Claude, cuộc trò chuyện đầu tiên, nghệ thuật đặt câu hỏi (prompt) và nhiều bài thực hành.",
+    "icon": "🎓",
+    "type": "Slide",
+    "level": "Cơ bản",
+    "tags": ["Claude", "Prompt", "Người mới"]
+  },
+  {
+    "file": "claude-tiktok-slides.html",
+    "title": "Dùng Claude để xây dựng video TikTok",
+    "desc": "Quy trình 6 bước: tìm ý tưởng, viết hook và kịch bản, lên shot list, phụ đề, caption, hashtag và phân tích số liệu sau khi đăng. Kèm thư viện prompt.",
+    "icon": "🎬",
+    "type": "Slide",
+    "level": "Ứng dụng",
+    "tags": ["Claude", "Sáng tạo nội dung", "TikTok"]
+  },
+  {
+    "file": "claude-managed-agents-giao-trinh.html",
+    "title": "Giáo trình Claude Managed Agents",
+    "desc": "Giáo trình tổng hợp 19 chương: kiến trúc, session, tools, vault, skills, memory, multiagent, chi phí, ví dụ end-to-end bằng Python và bài tập ôn tập.",
+    "icon": "🤖",
+    "type": "Giáo trình",
+    "level": "Nâng cao",
+    "tags": ["AI Agent", "API", "Python"]
+  }
+]

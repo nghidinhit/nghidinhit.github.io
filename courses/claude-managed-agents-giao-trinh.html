@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giáo trình Claude Managed Agents</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f1e1c; --muted: #6b6760; --line: #e4e0d8;
+    --accent: #c15f3c; --accent-soft: #f6e7df; --code-bg: #1e1d1b; --code-fg: #eeeae2;
+    --ok: #2f7d4f; --ok-soft: #e4f2ea; --warn: #a15c00; --warn-soft: #fbf0dc;
+    --info: #2a5d8f; --info-soft: #e3edf7;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 20px;
+    border-right: 1px solid var(--line); background: #f4f2ed; font-size: 14px; }
+  nav .brand { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  nav .sub { color: var(--muted); font-size: 12px; margin-bottom: 20px; }
+  nav ol { padding-left: 20px; margin: 0; }
+  nav li { margin: 5px 0; }
+  nav a { color: var(--fg); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  main { padding: 48px 56px 96px; max-width: 980px; }
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 28px; margin-bottom: 12px; }
+  header.hero h1 { font-size: 36px; line-height: 1.2; margin: 0 0 10px; }
+  header.hero p { color: var(--muted); margin: 4px 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-right: 6px; }
+  section { padding-top: 36px; }
+  h2 { font-size: 26px; margin: 0 0 14px; padding-top: 8px; border-top: 3px solid var(--accent);
+    display: inline-block; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  h4 { font-size: 16px; margin: 20px 0 6px; }
+  p, li { max-width: 78ch; }
+  code { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace; font-size: 0.88em;
+    background: #efebe3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 16px 18px; border-radius: 8px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .c { color: #8d9a7b; } .k { color: #e0a96d; } .s { color: #b5cea8; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1ede5; }
+  .callout { border-left: 4px solid; border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+  .callout strong:first-child { display: block; margin-bottom: 2px; }
+  .callout.tip { border-color: var(--ok); background: var(--ok-soft); }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.info { border-color: var(--info); background: var(--info-soft); }
+  .goals { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .card h4 { margin-top: 0; }
+  .diagram { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px;
+    margin: 16px 0; overflow-x: auto; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .checklist li { list-style: none; margin-left: -20px; }
+  .checklist li::before { content: "☐ "; color: var(--accent); }
+  footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; }
+    main { padding: 28px 20px; } .grid2 { grid-template-columns: 1fr; } }
+  @media print { nav { display: none; } .layout { grid-template-columns: 1fr; } main { max-width: none; padding: 0; }
+    pre { white-space: pre-wrap; } section { break-inside: avoid-page; } details { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">Claude Managed Agents</div>
+  <div class="sub">Giáo trình tổng hợp · 12/2026</div>
+  <ol>
+    <li><a href="#gioi-thieu">Giới thiệu &amp; khi nào dùng</a></li>
+    <li><a href="#kien-truc">Kiến trúc &amp; 4 khái niệm</a></li>
+    <li><a href="#luong">Luồng bắt buộc &amp; versioning</a></li>
+    <li><a href="#environment">Environment &amp; networking</a></li>
+    <li><a href="#session">Session: vòng đời &amp; tham số</a></li>
+    <li><a href="#tools">Tools &amp; permission policy</a></li>
+    <li><a href="#vault">Vault &amp; bảo mật credential</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#events">Events &amp; streaming</a></li>
+    <li><a href="#resources">File, repo &amp; output</a></li>
+    <li><a href="#outcomes">Outcomes (chấm theo rubric)</a></li>
+    <li><a href="#memory">Memory stores</a></li>
+    <li><a href="#multiagent">Multiagent</a></li>
+    <li><a href="#budget">Ngân sách &amp; chi phí</a></li>
+    <li><a href="#deploy">Lịch chạy, webhook, self-hosted</a></li>
+    <li><a href="#iac">Quản lý bằng file (<code>ant apply</code>)</a></li>
+    <li><a href="#e2e">Ví dụ end-to-end</a></li>
+    <li><a href="#pitfalls">Lỗi thường gặp</a></li>
+    <li><a href="#bai-tap">Bài tập &amp; câu hỏi ôn tập</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="tag">Beta</span><span class="tag">Python SDK</span><span class="tag">Tài liệu giảng dạy</span>
+  <h1>Claude Managed Agents — Giáo trình tổng hợp</h1>
+  <p>Tổng hợp từ tài liệu chính thức về Claude Managed Agents (Anthropic), sắp xếp lại theo trình tự giảng dạy: khái niệm → cấu hình → vận hành → nâng cao.</p>
+  <p>Cập nhật: 08/12/2026. Managed Agents đang ở giai đoạn <strong>beta</strong> nên API có thể thay đổi. Trước khi dạy, đối chiếu lại với <code>platform.claude.com/docs</code>.</p>
+</header>
+
+<div class="goals">
+  <strong>Mục tiêu bài học — sau khóa này, học viên có thể:</strong>
+  <ul>
+    <li>Giải thích Managed Agents khác gì so với tự viết vòng lặp agent bằng Messages API hay dùng Claude Agent SDK.</li>
+    <li>Tạo Agent, Environment, Session và điều khiển session qua luồng sự kiện (event stream).</li>
+    <li>Cấu hình tools, permission policy, MCP server và quản lý bí mật an toàn bằng Vault.</li>
+    <li>Dùng các tính năng nâng cao: Outcomes, Memory stores, Multiagent, chạy theo lịch, giới hạn ngân sách.</li>
+    <li>Tránh các lỗi phổ biến khi đưa agent lên production.</li>
+  </ul>
+</div>
+
+<!-- 1 -->
+<section id="gioi-thieu">
+<h2>1. Giới thiệu &amp; khi nào dùng</h2>
+<p><strong>Managed Agents</strong> là một bề mặt API của Claude, trong đó <em>Anthropic vận hành cả vòng lặp agent lẫn môi trường thực thi tool</em>. Bạn chỉ cần khai báo cấu hình agent (model, system prompt, tools…), rồi mở các <em>session</em>. Mỗi session được cấp một container riêng làm không gian làm việc: bash, thao tác file, chạy code đều diễn ra trong đó. Phía bạn nhận kết quả qua luồng sự kiện (SSE) và gửi tin nhắn hoặc kết quả tool ngược lại.</p>
+
+<h3>Bốn cách xây dựng agent với Claude</h3>
+<p>Có hai câu hỏi độc lập: <strong>ai viết harness</strong> (vòng lặp agent + quản lý context) và <strong>ai lo hạ tầng triển khai</strong>.</p>
+<table>
+  <tr><th>#</th><th>Cách tiếp cận</th><th>Bạn viết gì</th><th>Harness &amp; hạ tầng</th><th>Tool có sẵn</th></tr>
+  <tr><td>1</td><td>Messages API — vòng lặp thủ công</td><td>Vòng <code>while stop_reason == "tool_use"</code></td><td>Bạn tự viết, tự host</td><td>Chỉ tool bạn định nghĩa</td></tr>
+  <tr><td>2</td><td>Messages API — Tool Runner</td><td>Chỉ các hàm tool</td><td>SDK lo vòng lặp; bạn host</td><td>Chỉ tool bạn định nghĩa</td></tr>
+  <tr><td>3</td><td><strong>Managed Agents</strong></td><td>Cấu hình agent + kết quả custom tool</td><td><strong>Anthropic lo cả harness lẫn sandbox</strong></td><td>Bash, file, web, code + Skills/MCP + tool của bạn</td></tr>
+  <tr><td>4</td><td>Claude Agent SDK (sản phẩm riêng)</td><td>Prompt + options</td><td>Harness của Claude Code; bạn host</td><td>Read/Write/Edit/Bash/Grep/Web… + MCP</td></tr>
+</table>
+
+<h3>Khi nào chọn Managed Agents?</h3>
+<div class="grid2">
+  <div class="card"><h4>✅ Phù hợp</h4>
+    <ul>
+      <li>Agent tự quyết định gọi tool qua nhiều lượt.</li>
+      <li>Muốn cấu hình agent được lưu trữ và đánh phiên bản.</li>
+      <li>Phiên chạy dài, cần container, mount file, repo.</li>
+      <li>Chạy theo lịch (cron), chấm chất lượng theo rubric, nhiều agent phối hợp.</li>
+    </ul></div>
+  <div class="card"><h4>❌ Cân nhắc cách khác</h4>
+    <ul>
+      <li>Tác vụ một lần gọi (phân loại, tóm tắt, trích xuất) → dùng Messages API.</li>
+      <li>Muốn tự host toàn bộ vòng lặp và compute.</li>
+      <li>Cần ZDR hoặc HIPAA BAA (hiện chưa đủ điều kiện).</li>
+      <li>Chạy trên Bedrock / Vertex AI / Foundry (chưa hỗ trợ).</li>
+    </ul></div>
+</div>
+<div class="callout info"><strong>Lưu ý chi phí</strong>Managed Agents tính tiền token như bình thường, cộng thêm thời gian session chạy (theo giá niêm yết $0.08/giờ). Lịch sử session được giữ lại đến khi bạn xóa.</div>
+</section>
+
+<!-- 2 -->
+<section id="kien-truc">
+<h2>2. Kiến trúc &amp; 4 khái niệm cốt lõi</h2>
+<table>
+  <tr><th>Khái niệm</th><th>Endpoint</th><th>Ý nghĩa</th></tr>
+  <tr><td><strong>Agent</strong></td><td><code>/v1/agents</code></td><td>Cấu hình được lưu trữ và đánh phiên bản: model, system prompt, tools, MCP server, skills. <strong>Phải tạo trước khi mở session.</strong></td></tr>
+  <tr><td><strong>Environment</strong></td><td><code>/v1/environments</code></td><td>Template để dựng container: kiểu (cloud / self-hosted), chính sách mạng, package…</td></tr>
+  <tr><td><strong>Session</strong></td><td><code>/v1/sessions</code></td><td>Một lần chạy có trạng thái: tham chiếu agent + environment, sinh ra luồng sự kiện.</td></tr>
+  <tr><td><strong>Container</strong></td><td>—</td><td>Máy cô lập, nơi <em>tool</em> thực thi. Vòng lặp agent <strong>không</strong> chạy trong này mà chạy ở tầng orchestration của Anthropic.</td></tr>
+</table>
+
+<div class="diagram">
+<svg viewBox="0 0 760 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="13">
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b6760"/></marker></defs>
+  <rect x="10" y="30" width="150" height="50" rx="8" fill="#f6e7df" stroke="#c15f3c"/>
+  <text x="85" y="52" text-anchor="middle" font-weight="700">Agent</text>
+  <text x="85" y="70" text-anchor="middle" fill="#6b6760">model · system · tools</text>
+  <rect x="250" y="20" width="270" height="70" rx="8" fill="#e3edf7" stroke="#2a5d8f"/>
+  <text x="385" y="48" text-anchor="middle" font-weight="700">Tầng orchestration của Anthropic</text>
+  <text x="385" y="68" text-anchor="middle" fill="#6b6760">vòng lặp agent: Claude + quyết định gọi tool</text>
+  <line x1="160" y1="55" x2="248" y2="55" stroke="#6b6760" marker-end="url(#ar)"/>
+  <rect x="10" y="190" width="150" height="50" rx="8" fill="#f6e7df" stroke="#c15f3c"/>
+  <text x="85" y="212" text-anchor="middle" font-weight="700">Environment</text>
+  <text x="85" y="230" text-anchor="middle" fill="#6b6760">template container</text>
+  <rect x="250" y="180" width="270" height="70" rx="8" fill="#e4f2ea" stroke="#2f7d4f"/>
+  <text x="385" y="208" text-anchor="middle" font-weight="700">Container (mỗi session)</text>
+  <text x="385" y="228" text-anchor="middle" fill="#6b6760">bash · đọc/ghi file · chạy code</text>
+  <line x1="160" y1="215" x2="248" y2="215" stroke="#6b6760" marker-end="url(#ar)"/>
+  <line x1="385" y1="90" x2="385" y2="178" stroke="#6b6760" marker-end="url(#ar)"/>
+  <text x="395" y="140" fill="#6b6760">gọi tool</text>
+  <rect x="590" y="100" width="160" height="110" rx="8" fill="#fff" stroke="#6b6760"/>
+  <text x="670" y="124" text-anchor="middle" font-weight="700">Ứng dụng của bạn</text>
+  <text x="670" y="146" text-anchor="middle" fill="#6b6760">gửi user.message</text>
+  <text x="670" y="164" text-anchor="middle" fill="#6b6760">nhận event (SSE)</text>
+  <text x="670" y="182" text-anchor="middle" fill="#6b6760">trả custom tool result</text>
+  <line x1="588" y1="140" x2="522" y2="70" stroke="#6b6760" marker-end="url(#ar)"/>
+  <line x1="524" y1="80" x2="590" y2="160" stroke="#6b6760" marker-end="url(#ar)"/>
+  <text x="10" y="285" fill="#6b6760">Session = Agent + Environment + Resources (file, repo, memory) + Vault IDs + luồng hội thoại</text>
+</svg>
+</div>
+
+<h3>Tính năng có sẵn trong mỗi session</h3>
+<ul>
+  <li><strong>Context compaction</strong>: tự tóm tắt lịch sử khi gần chạm giới hạn context.</li>
+  <li><strong>Prompt caching</strong>: phần token lặp lại được cache, giảm chi phí và độ trễ.</li>
+  <li><strong>Extended thinking</strong>: bật mặc định; sự kiện <code>agent.thinking</code> chỉ báo hiệu agent đang suy nghĩ, không chứa nội dung suy nghĩ.</li>
+</ul>
+</section>
+
+<!-- 3 -->
+<section id="luong">
+<h2>3. Luồng bắt buộc: Agent (một lần) → Session (mỗi lần chạy)</h2>
+<table>
+  <tr><th>Bước</th><th>Lời gọi</th><th>Tần suất</th></tr>
+  <tr><td>1</td><td><code>POST /v1/agents</code>: <code>model</code>, <code>system</code>, <code>tools</code>, <code>mcp_servers</code>, <code>skills</code> nằm ở đây</td><td><strong>MỘT LẦN.</strong> Lưu lại <code>agent.id</code> và <code>agent.version</code>.</td></tr>
+  <tr><td>2</td><td><code>POST /v1/sessions</code>: <code>agent: "agent_abc123"</code> hoặc <code>{type: "agent", id, version}</code></td><td><strong>Mỗi lần chạy.</strong></td></tr>
+</table>
+<div class="callout warn"><strong>Anti-pattern số 1</strong>Gọi <code>agents.create()</code> ở đầu mỗi lần chạy script hoặc mỗi request. Làm vậy sẽ sinh ra hàng loạt agent mồ côi, tốn thêm độ trễ và phá vỡ cơ chế versioning. Hãy tạo agent trong bước setup, lưu ID vào config/env/DB, còn code runtime chỉ gọi <code>sessions.create()</code>.</div>
+
+<h3>Versioning</h3>
+<ul>
+  <li>Mỗi lần <code>POST /v1/agents/{id}</code> làm thay đổi cấu hình sẽ tạo một <strong>phiên bản bất biến</strong> mới (số nguyên tăng dần từ 1).</li>
+  <li>Session đang chạy giữ phiên bản đã ghim; session mới lấy bản mới nhất, hoặc ghim cụ thể <code>{type: "agent", id, version: 3}</code>.</li>
+  <li>Lợi ích: <strong>tái lập kết quả</strong>, <strong>lặp an toàn</strong> (không làm hỏng session đang chạy), <strong>rollback</strong>, chạy thử A/B.</li>
+  <li>Truyền <code>version</code> khi update để có optimistic concurrency: lệch phiên bản thì nhận lỗi 409.</li>
+  <li>Quy tắc: vẫn là “cùng một agent” (cùng <code>name</code>) thì <em>update</em>; persona hay mục đích khác thì <em>tạo mới</em>.</li>
+  <li>Khi update, trường mảng (<code>tools</code>, <code>mcp_servers</code>, <code>skills</code>) bị <strong>thay thế toàn bộ</strong>; trường không gửi thì giữ nguyên.</li>
+</ul>
+
+<h3>Ghi đè cấu hình cho một session</h3>
+<p>Dạng <code>agent_with_overrides</code> cho phép thay <code>model</code>/<code>system</code>/<code>tools</code>/<code>mcp_servers</code>/<code>skills</code> <em>chỉ cho session đó</em>, không tạo phiên bản mới:</p>
+<pre><code>session = client.beta.sessions.create(
+    agent={
+        <span class="s">"type"</span>: <span class="s">"agent_with_overrides"</span>,
+        <span class="s">"id"</span>: agent.id,
+        <span class="s">"model"</span>: {<span class="s">"id"</span>: <span class="s">"claude-opus-5-5"</span>, <span class="s">"effort"</span>: <span class="s">"high"</span>},  <span class="c"># thay toàn bộ object model</span>
+    },
+    environment_id=environment_id,
+)</code></pre>
+<div class="callout info"><strong>Ghi nhớ</strong>Giá trị override thay thế <em>toàn bộ</em>, không gộp. Override <code>tools</code> thì phải liệt kê đủ mọi tool. Override <code>model</code> mà không có <code>effort</code> thì session chạy ở mức effort mặc định của model đó.</div>
+</section>
+
+<!-- 4 -->
+<section id="environment">
+<h2>4. Environment &amp; networking</h2>
+<p>Environment là template tái sử dụng để dựng container. Có thể tạo nhiều environment cho các mục đích khác nhau (ví dụ phân tích dữ liệu và phát triển web với bộ package khác nhau).</p>
+<pre><code>environment = client.beta.environments.create(
+    name=<span class="s">"my-dev-env"</span>,
+    config={
+        <span class="s">"type"</span>: <span class="s">"cloud"</span>,   <span class="c"># hoặc "self_hosted"</span>
+        <span class="s">"networking"</span>: {
+            <span class="s">"type"</span>: <span class="s">"limited"</span>,
+            <span class="s">"allow_package_managers"</span>: <span class="k">True</span>,   <span class="c"># PyPI, npm...</span>
+            <span class="s">"allow_mcp_servers"</span>: <span class="k">True</span>,        <span class="c"># cho phép endpoint MCP của agent</span>
+            <span class="s">"allowed_hosts"</span>: [<span class="s">"api.example.com"</span>],
+        },
+    },
+)</code></pre>
+<table>
+  <tr><th>Chính sách mạng</th><th>Hành vi</th></tr>
+  <tr><td><code>unrestricted</code></td><td>Ra internet tự do (trừ blocklist an toàn chung).</td></tr>
+  <tr><td><code>limited</code></td><td>Chặn mặc định; mở dần qua <code>allowed_hosts</code>, <code>allow_package_managers</code>, <code>allow_mcp_servers</code>.</td></tr>
+</table>
+<ul>
+  <li><code>example.com</code> chỉ khớp đúng host đó; <code>*.example.com</code> khớp mọi subdomain nhưng không khớp <code>example.com</code>.</li>
+  <li>Với <code>limited</code>, <code>allowed_hosts</code> cũng giới hạn <code>web_search</code>/<code>web_fetch</code>. Danh sách rỗng nghĩa là hai tool web không trả về kết quả nào.</li>
+  <li>Dùng MCP server dưới <code>limited</code> mà không mở host tương ứng thì tạo session sẽ lỗi 400.</li>
+  <li>Cập nhật environment chỉ áp dụng cho container <strong>mới</strong>.</li>
+</ul>
+</section>
+
+<!-- 5 -->
+<section id="session">
+<h2>5. Session: vòng đời &amp; tham số</h2>
+<div class="diagram">
+<svg viewBox="0 0 760 120" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14">
+  <defs><marker id="a2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b6760"/></marker></defs>
+  <rect x="10" y="40" width="130" height="40" rx="20" fill="#fbf0dc" stroke="#a15c00"/><text x="75" y="65" text-anchor="middle">rescheduling</text>
+  <rect x="210" y="40" width="120" height="40" rx="20" fill="#e4f2ea" stroke="#2f7d4f"/><text x="270" y="65" text-anchor="middle">running</text>
+  <rect x="420" y="40" width="120" height="40" rx="20" fill="#e3edf7" stroke="#2a5d8f"/><text x="480" y="65" text-anchor="middle">idle</text>
+  <rect x="620" y="40" width="130" height="40" rx="20" fill="#eee" stroke="#6b6760"/><text x="685" y="65" text-anchor="middle">terminated</text>
+  <line x1="140" y1="60" x2="208" y2="60" stroke="#6b6760" marker-end="url(#a2)"/>
+  <line x1="330" y1="52" x2="418" y2="52" stroke="#6b6760" marker-end="url(#a2)"/>
+  <line x1="420" y1="70" x2="332" y2="70" stroke="#6b6760" marker-end="url(#a2)"/>
+  <line x1="540" y1="60" x2="618" y2="60" stroke="#6b6760" marker-end="url(#a2)"/>
+  <text x="375" y="30" text-anchor="middle" fill="#6b6760" font-size="12">xong việc</text>
+  <text x="375" y="100" text-anchor="middle" fill="#6b6760" font-size="12">có event mới</text>
+</svg>
+</div>
+<table>
+  <tr><th>Trạng thái</th><th>Ý nghĩa</th></tr>
+  <tr><td><code>idle</code></td><td>Đang chờ. Đọc <code>stop_reason</code> để biết lý do: <code>end_turn</code> (xong lượt), <code>requires_action</code> (chờ bạn xác nhận tool hoặc trả custom tool result), <code>budget_reached</code> (chạm ngân sách).</td></tr>
+  <tr><td><code>running</code></td><td>Agent đang làm việc.</td></tr>
+  <tr><td><code>rescheduling</code></td><td>Đang lập lịch lại sau lỗi có thể thử lại.</td></tr>
+  <tr><td><code>terminated</code></td><td>Kết thúc vĩnh viễn, do <em>hoàn thành hoặc lỗi không phục hồi được</em>. Trạng thái này <strong>không</strong> tự nó có nghĩa là thất bại.</td></tr>
+</table>
+<p>Lỗi xuất hiện dưới dạng sự kiện <code>session.error</code> trong stream, không phải một giá trị trạng thái.</p>
+
+<h3>Tham số tạo session</h3>
+<table>
+  <tr><th>Trường</th><th>Bắt buộc</th><th>Mô tả</th></tr>
+  <tr><td><code>agent</code></td><td>Có</td><td>Chuỗi ID (bản mới nhất), <code>{type:"agent", id, version}</code>, hoặc <code>agent_with_overrides</code>.</td></tr>
+  <tr><td><code>environment_id</code></td><td>Có</td><td>ID environment.</td></tr>
+  <tr><td><code>title</code></td><td></td><td>Tên dễ đọc (hiện trong Console).</td></tr>
+  <tr><td><code>resources</code></td><td></td><td>File, GitHub repo, memory store, được gắn vào container lúc khởi động.</td></tr>
+  <tr><td><code>initial_events</code></td><td></td><td>Gửi sự kiện ngay khi tạo (chỉ <code>user.message</code>/<code>user.define_outcome</code>, tối đa 50). Session được tạo thẳng ở trạng thái <code>running</code>.</td></tr>
+  <tr><td><code>vault_ids</code></td><td></td><td>Vault chứa credential. <strong>Chỉ đặt được lúc tạo.</strong></td></tr>
+  <tr><td><code>budget</code></td><td></td><td>Trần chi phí cứng (xem mục 14). Chỉ đặt được lúc tạo.</td></tr>
+  <tr><td><code>metadata</code></td><td></td><td>Cặp key-value (tối đa 8 key).</td></tr>
+</table>
+<pre><code>session = client.beta.sessions.create(
+    agent=AGENT_ID,
+    environment_id=ENVIRONMENT_ID,
+    initial_events=[
+        {<span class="s">"type"</span>: <span class="s">"user.message"</span>, <span class="s">"content"</span>: [{<span class="s">"type"</span>: <span class="s">"text"</span>, <span class="s">"text"</span>: <span class="s">"Review the auth module."</span>}]},
+    ],
+)
+print(f<span class="s">"Trace: https://platform.claude.com/workspaces/default/sessions/{session.id}"</span>)</code></pre>
+<div class="callout tip"><strong>Mẹo giảng dạy</strong>Mỗi session có trang trace trực tiếp trong Console (<code>/workspaces/{workspace}/sessions/{id}</code>). Nên in link này ra khi demo để học viên xem từng lượt gọi tool theo thời gian thực. Nếu API key không thuộc workspace Default, thay <code>default</code> bằng ID workspace.</div>
+</section>
+
+<!-- 6 -->
+<section id="tools">
+<h2>6. Tools &amp; permission policy</h2>
+<h3>Ba loại tool</h3>
+<table>
+  <tr><th>Loại</th><th>Ai chạy</th><th>Cách hoạt động</th></tr>
+  <tr><td>Bộ tool dựng sẵn <code>agent_toolset_20260401</code></td><td>Anthropic, trong container của session (web search/fetch chạy trên server Anthropic)</td><td>Bật/tắt từng tool; cấu hình quyền.</td></tr>
+  <tr><td>MCP tools <code>mcp_toolset</code></td><td>Tầng orchestration của Anthropic</td><td>Năng lực từ MCP server bên thứ ba (GitHub, Linear, Notion…).</td></tr>
+  <tr><td>Custom tools</td><td><strong>Ứng dụng của bạn</strong></td><td>Agent phát <code>agent.custom_tool_use</code> → session idle → bạn gửi <code>user.custom_tool_result</code>.</td></tr>
+</table>
+
+<h3>Bộ tool dựng sẵn</h3>
+<p><code>bash</code>, <code>read</code> (đọc cả ảnh, PDF, notebook), <code>write</code>, <code>edit</code>, <code>glob</code>, <code>grep</code>, <code>web_fetch</code>, <code>web_search</code>.</p>
+<div class="callout tip"><strong>Khuyến nghị</strong>Bật bộ toolset với policy <code>auto</code> và <strong>tắt sẵn hai tool web</strong>. Chỉ bật tool web khi công việc thực sự cần.</div>
+<pre><code>tools=[{
+    <span class="s">"type"</span>: <span class="s">"agent_toolset_20260401"</span>,
+    <span class="s">"default_config"</span>: {<span class="s">"enabled"</span>: <span class="k">True</span>, <span class="s">"permission_policy"</span>: {<span class="s">"type"</span>: <span class="s">"auto"</span>}},
+    <span class="s">"configs"</span>: [
+        {<span class="s">"name"</span>: <span class="s">"bash"</span>, <span class="s">"permission_policy"</span>: {<span class="s">"type"</span>: <span class="s">"always_ask"</span>}},
+        {<span class="s">"name"</span>: <span class="s">"web_fetch"</span>, <span class="s">"enabled"</span>: <span class="k">False</span>},
+        {<span class="s">"name"</span>: <span class="s">"web_search"</span>, <span class="s">"enabled"</span>: <span class="k">False</span>},
+    ],
+}]</code></pre>
+
+<h3>Permission policy</h3>
+<table>
+  <tr><th>Policy</th><th>Hành vi</th></tr>
+  <tr><td><code>always_allow</code></td><td>Tự chạy. Mặc định của agent toolset.</td></tr>
+  <tr><td><code>always_ask</code></td><td>Session dừng ở <code>idle</code> với <code>requires_action</code>, chờ <code>user.tool_confirmation</code>. Mặc định của MCP toolset.</td></tr>
+  <tr><td><code>auto</code></td><td>Server đánh giá từng lời gọi và cho kết quả: <strong>chạy</strong> (an toàn), <strong>từ chối</strong> (rủi ro cao, client không ghi đè được), hoặc <strong>tạm dừng</strong> chờ bạn duyệt (chưa kết luận được).</td></tr>
+</table>
+<p>Trả lời lời gọi đang chờ duyệt. Lưu ý <code>tool_use_id</code> là <strong>ID của event</strong> (<code>sevt_…</code>), không phải <code>toolu_…</code>:</p>
+<pre><code>{ <span class="s">"type"</span>: <span class="s">"user.tool_confirmation"</span>, <span class="s">"tool_use_id"</span>: <span class="s">"sevt_abc123"</span>, <span class="s">"result"</span>: <span class="s">"allow"</span> }
+{ <span class="s">"type"</span>: <span class="s">"user.tool_confirmation"</span>, <span class="s">"tool_use_id"</span>: <span class="s">"sevt_def456"</span>, <span class="s">"result"</span>: <span class="s">"deny"</span>,
+  <span class="s">"deny_message"</span>: <span class="s">"Read .env.example instead"</span> }</code></pre>
+<div class="callout warn"><strong><code>auto</code> không phải chốt kiểm duyệt của con người</strong>Lời gọi được đánh giá là an toàn sẽ chạy ngay, trước khi có ai nhìn thấy. Tool nào cần người duyệt thì đặt <code>always_ask</code>. Nội dung trong <code>user.message</code> được coi là <em>ý định của bạn</em>, nên nếu bạn chuyển tiếp input không tin cậy của người dùng cuối vào đó, hãy đặt <code>always_ask</code> cho các tool nhạy cảm. Khi không có ai theo dõi, hãy trả lời <code>deny</code> và đừng bao giờ <code>allow</code> mọi thứ một cách tự động.</div>
+<p>Mỗi sự kiện <code>agent.tool_use</code> / <code>agent.mcp_tool_use</code> có trường <code>evaluated_permission</code> (<code>allow</code>/<code>ask</code>/<code>deny</code>) và <code>evaluation</code> (kèm <code>reason_code</code> như <code>high_risk</code>, <code>indeterminate</code>), dùng được cho audit.</p>
+
+<h3>Cấu hình web_search / web_fetch</h3>
+<ul>
+  <li><code>allowed_domains</code> <em>hoặc</em> <code>blocked_domains</code> (không dùng cả hai trên cùng một tool), 1–64 hostname thuần, tự bao gồm subdomain.</li>
+  <li><code>max_content_tokens</code> (web_fetch) giới hạn lượng text đưa vào context; <code>user_location</code> (web_search) để bản địa hóa kết quả.</li>
+</ul>
+
+<h3>Custom tool</h3>
+<pre><code>{
+  <span class="s">"type"</span>: <span class="s">"custom"</span>,
+  <span class="s">"name"</span>: <span class="s">"get_weather"</span>,
+  <span class="s">"description"</span>: <span class="s">"Fetch current weather for a city."</span>,
+  <span class="s">"input_schema"</span>: {
+    <span class="s">"type"</span>: <span class="s">"object"</span>,
+    <span class="s">"properties"</span>: { <span class="s">"city"</span>: { <span class="s">"type"</span>: <span class="s">"string"</span> } },
+    <span class="s">"required"</span>: [<span class="s">"city"</span>]
+  }
+}</code></pre>
+<p>Tên custom tool không được bắt đầu bằng <code>mcp__</code> hoặc <code>ant__</code> và không được trùng tên tool dựng sẵn.</p>
+
+<h3>MCP server</h3>
+<p>Cấu hình được <strong>tách làm hai nửa</strong>: agent chỉ khai báo server (không có thông tin xác thực), còn credential nằm trong Vault và được gắn vào session.</p>
+<pre><code>agent = client.beta.agents.create(
+    name=<span class="s">"MCP Agent"</span>, model=<span class="s">"claude-opus-5-5"</span>,
+    mcp_servers=[{<span class="s">"type"</span>: <span class="s">"url"</span>, <span class="s">"name"</span>: <span class="s">"linear"</span>, <span class="s">"url"</span>: <span class="s">"https://mcp.linear.app/mcp"</span>}],
+    tools=[{<span class="s">"type"</span>: <span class="s">"mcp_toolset"</span>, <span class="s">"mcp_server_name"</span>: <span class="s">"linear"</span>}],
+)
+session = client.beta.sessions.create(agent=agent.id, environment_id=env.id, vault_ids=[vault.id])</code></pre>
+<p>Output của tool dài hơn 100.000 ký tự sẽ tự được ghi ra file trong sandbox; agent nhận bản xem trước kèm đường dẫn file.</p>
+</section>
+
+<!-- 7 -->
+<section id="vault">
+<h2>7. Vault &amp; bảo mật credential</h2>
+<p><strong>Vault</strong> lưu credential do Anthropic quản lý. Điểm cốt lõi: <strong>credential không bao giờ được đặt vào sandbox</strong>. Các proxy phía Anthropic chèn credential vào request <em>sau khi</em> request rời sandbox, nên code trong sandbox (kể cả code do agent viết, kể cả khi bị prompt injection) không đọc được chúng.</p>
+<table>
+  <tr><th>Loại credential</th><th>Khóa</th><th>Dùng cho</th></tr>
+  <tr><td><code>mcp_oauth</code></td><td><code>mcp_server_url</code></td><td>MCP server dùng OAuth; Anthropic tự refresh token.</td></tr>
+  <tr><td><code>static_bearer</code></td><td><code>mcp_server_url</code></td><td>MCP server dùng bearer token cố định.</td></tr>
+  <tr><td><code>environment_variable</code></td><td><code>secret_name</code></td><td>CLI, SDK, <code>curl</code> trong bash. Sandbox chỉ thấy một placeholder; giá trị thật được thay vào <em>ở egress</em>, và chỉ cho các host được phép.</td></tr>
+</table>
+<pre><code>{
+  <span class="s">"display_name"</span>: <span class="s">"Notion API key for sandbox"</span>,
+  <span class="s">"auth"</span>: {
+    <span class="s">"type"</span>: <span class="s">"environment_variable"</span>,
+    <span class="s">"secret_name"</span>: <span class="s">"NOTION_API_KEY"</span>,
+    <span class="s">"secret_value"</span>: <span class="s">"ntn_..."</span>,
+    <span class="s">"networking"</span>: { <span class="s">"type"</span>: <span class="s">"limited"</span>, <span class="s">"allowed_hosts"</span>: [<span class="s">"api.notion.com"</span>] },
+    <span class="s">"injection_location"</span>: { <span class="s">"header"</span>: <span class="k">true</span>, <span class="s">"body"</span>: <span class="k">false</span> }
+  }
+}</code></pre>
+<p>Quy trình: tạo vault → thêm credential → truyền <code>vault_ids</code> khi tạo session.</p>
+<div class="callout warn"><strong>Những điều cần nhớ</strong>
+<ul>
+  <li><strong>Không bao giờ</strong> đặt API key trong system prompt hay user message, vì chúng được lưu lại trong lịch sử sự kiện.</li>
+  <li>Token MCP (OAuth) khác token REST API của dịch vụ. Ví dụ token <code>ntn_</code> của Notion không dùng được cho Notion MCP.</li>
+  <li>Cần mở mạng ở <strong>hai lớp</strong>: <code>allowed_hosts</code> trên credential (quyết định khi nào dùng secret) và <code>allowed_hosts</code> của environment (quyết định có được ra mạng hay không).</li>
+  <li>Secret nằm trong URL path không được thay thế; CLI kiểm tra định dạng key ngay tại máy, hoặc client ký request bằng secret (AWS SigV4), có thể lỗi vì chỉ thấy placeholder.</li>
+  <li>Mỗi vault tối đa 20 credential đang hoạt động. Secret là write-only, không bao giờ được trả về qua API.</li>
+  <li>Dùng key có quyền tối thiểu để giới hạn thiệt hại nếu agent hành xử ngoài ý muốn.</li>
+</ul></div>
+</section>
+
+<!-- 8 -->
+<section id="skills">
+<h2>8. Skills</h2>
+<p>Skill là gói kiến thức chuyên môn dạng file (quy trình, ngữ cảnh, best practice), được agent <strong>nạp theo nhu cầu</strong> khi tác vụ liên quan. Nhờ vậy không phải nhồi hướng dẫn vào prompt cho mọi cuộc hội thoại.</p>
+<pre><code>agent = client.beta.agents.create(
+    name=<span class="s">"Financial Agent"</span>,
+    model=<span class="s">"claude-opus-5-5"</span>,
+    system=<span class="s">"You are a financial analysis agent."</span>,
+    skills=[
+        {<span class="s">"type"</span>: <span class="s">"anthropic"</span>, <span class="s">"skill_id"</span>: <span class="s">"xlsx"</span>},                        <span class="c"># skill dựng sẵn: xlsx, docx, pptx, pdf</span>
+        {<span class="s">"type"</span>: <span class="s">"custom"</span>, <span class="s">"skill_id"</span>: <span class="s">"skill_abc123"</span>, <span class="s">"version"</span>: <span class="s">"latest"</span>},  <span class="c"># skill tự tạo qua Skills API</span>
+    ],
+)</code></pre>
+<ul>
+  <li>Tối đa 500 skill mỗi session.</li>
+  <li>Skill cũng được nạp từ thư mục <code>.claude/skills/&lt;tên-skill&gt;/SKILL.md</code> ở gốc GitHub repo được mount (chỉ với cloud sandbox, quét một lần khi session bắt đầu).</li>
+</ul>
+<div class="callout warn"><strong>Ranh giới tin cậy</strong>Skill trong repo là <em>chỉ thị cho agent</em>. Ai có quyền commit vào repo đều có thể sửa chúng. Chỉ mount repo đáng tin, và kiểm tra <code>.claude/skills/</code> trước khi mount repo có người đóng góp bên ngoài.</div>
+</section>
+
+<!-- 9 -->
+<section id="events">
+<h2>9. Events &amp; streaming</h2>
+<h3>Sự kiện bạn gửi (<code>POST /v1/sessions/{id}/events</code>)</h3>
+<table>
+  <tr><th>Event</th><th>Khi nào</th></tr>
+  <tr><td><code>user.message</code></td><td>Gửi tin nhắn.</td></tr>
+  <tr><td><code>user.interrupt</code></td><td>Dừng agent đang chạy (được xếp lên đầu hàng đợi).</td></tr>
+  <tr><td><code>user.tool_confirmation</code></td><td>Duyệt hoặc từ chối tool đang chờ.</td></tr>
+  <tr><td><code>user.custom_tool_result</code></td><td>Trả kết quả custom tool.</td></tr>
+  <tr><td><code>user.define_outcome</code></td><td>Bắt đầu vòng lặp chấm theo rubric (mục 11).</td></tr>
+  <tr><td><code>system.message</code></td><td>Thêm ngữ cảnh cấp system giữa session (ví dụ múi giờ người dùng).</td></tr>
+</table>
+
+<h3>Sự kiện bạn nhận (chọn lọc)</h3>
+<table>
+  <tr><th>Event</th><th>Ý nghĩa</th></tr>
+  <tr><td><code>agent.message</code></td><td>Text agent trả lời.</td></tr>
+  <tr><td><code>agent.thinking</code></td><td>Tín hiệu agent đang suy nghĩ (không có nội dung).</td></tr>
+  <tr><td><code>agent.tool_use</code> / <code>agent.tool_result</code></td><td>Tool dựng sẵn được gọi và kết quả.</td></tr>
+  <tr><td><code>agent.mcp_tool_use</code> / <code>agent.mcp_tool_result</code></td><td>Tool MCP.</td></tr>
+  <tr><td><code>agent.custom_tool_use</code></td><td>Agent gọi custom tool → bạn phải trả lời.</td></tr>
+  <tr><td><code>session.status_idle</code> / <code>_running</code> / <code>_terminated</code></td><td>Chuyển trạng thái; <code>idle</code> kèm <code>stop_reason</code>.</td></tr>
+  <tr><td><code>session.error</code></td><td>Lỗi trong quá trình xử lý.</td></tr>
+  <tr><td><code>span.model_request_end</code></td><td>Kèm <code>model_usage</code> (token) để theo dõi chi phí.</td></tr>
+  <tr><td><code>agent.thread_context_compacted</code></td><td>Context đã được nén.</td></tr>
+</table>
+<p>Ba cách nhận sự kiện: <strong>SSE stream</strong> (<code>/events/stream</code>, theo thời gian thực), <strong>polling</strong> (<code>/events</code>, phân trang), <strong>webhook</strong> (Anthropic POST thông báo đổi trạng thái tới endpoint của bạn).</p>
+
+<h3>Vòng lặp xử lý sự kiện chuẩn (Python)</h3>
+<pre><code><span class="k">def</span> run_session(client, session_id: str):
+    <span class="k">with</span> client.beta.sessions.events.stream(session_id=session_id) <span class="k">as</span> stream:
+        <span class="k">for</span> event <span class="k">in</span> stream:
+            <span class="k">if</span> event.type == <span class="s">"agent.message"</span>:
+                <span class="k">for</span> block <span class="k">in</span> event.content:
+                    <span class="k">if</span> block.type == <span class="s">"text"</span>:
+                        print(block.text, end=<span class="s">""</span>, flush=<span class="k">True</span>)
+
+            <span class="k">elif</span> event.type == <span class="s">"agent.custom_tool_use"</span>:
+                client.beta.sessions.events.send(
+                    session_id=session_id,
+                    events=[{
+                        <span class="s">"type"</span>: <span class="s">"user.custom_tool_result"</span>,
+                        <span class="s">"custom_tool_use_id"</span>: event.id,
+                        <span class="s">"content"</span>: [{<span class="s">"type"</span>: <span class="s">"text"</span>, <span class="s">"text"</span>: run_custom_tool(event.name, event.input)}],
+                    }],
+                )
+
+            <span class="k">elif</span> event.type <span class="k">in</span> (<span class="s">"agent.tool_use"</span>, <span class="s">"agent.mcp_tool_use"</span>) <span class="k">and</span> event.evaluated_permission == <span class="s">"ask"</span>:
+                client.beta.sessions.events.send(
+                    session_id=session_id,
+                    events=[{
+                        <span class="s">"type"</span>: <span class="s">"user.tool_confirmation"</span>,
+                        <span class="s">"tool_use_id"</span>: event.id,
+                        <span class="s">"result"</span>: <span class="s">"allow"</span> <span class="k">if</span> approve(event) <span class="k">else</span> <span class="s">"deny"</span>,  <span class="c"># approve(): hỏi người hoặc luật của bạn</span>
+                    }],
+                )
+
+            <span class="k">elif</span> event.type == <span class="s">"session.status_idle"</span>:
+                <span class="k">if</span> event.stop_reason.type != <span class="s">"requires_action"</span>:   <span class="c"># requires_action = đang chờ bạn → tiếp tục đọc</span>
+                    <span class="k">return</span>
+            <span class="k">elif</span> event.type == <span class="s">"session.status_terminated"</span>:
+                <span class="k">return</span></code></pre>
+
+<h3>Các pattern quan trọng phía client</h3>
+<div class="grid2">
+  <div class="card"><h4>1. Mở stream trước, gửi sau</h4>Stream chỉ nhận sự kiện xảy ra <em>sau</em> khi mở, không phát lại. Gửi trước rồi mới mở stream thì các sự kiện đầu sẽ đến dồn một cục.</div>
+  <div class="card"><h4>2. Kết nối lại phải hợp nhất lịch sử</h4>SSE không có replay. Mỗi lần (re)connect: mở stream → lấy <code>events.list</code> → loại trùng theo <code>event.id</code>. Nếu không, session có thể kẹt vì tool đang chờ mà bạn không thấy.</div>
+  <div class="card"><h4>3. Điều kiện thoát vòng lặp đúng</h4>Thoát khi <code>status_idle</code> <strong>và</strong> <code>stop_reason != requires_action</code>, hoặc khi <code>terminated</code>.</div>
+  <div class="card"><h4>4. Hàng đợi tin nhắn</h4>Có thể gửi nhiều <code>user.message</code> liên tiếp mà không cần chờ; chúng được xử lý theo thứ tự. Ngoại lệ: khi đang <code>requires_action</code> hoặc <code>budget_reached</code>, chỉ nhận “settle event”.</div>
+  <div class="card"><h4>5. Interrupt</h4><code>user.interrupt</code> dừng ngay; lượt bị ngắt kết thúc bằng <code>stop_reason: end_turn</code> (không có lý do dừng riêng cho interrupt), nên bạn tự ghi nhớ rằng mình đã gửi interrupt.</div>
+  <div class="card"><h4>6. Live preview</h4>Thêm <code>event_deltas=["agent.message"]</code> khi mở stream để hiện text dần dần. Bản <code>agent.message</code> buffer cuối cùng mới là bản chính thức.</div>
+</div>
+</section>
+
+<!-- 10 -->
+<section id="resources">
+<h2>10. File, repo &amp; output</h2>
+<h3>Đưa file vào (host → agent)</h3>
+<pre><code><span class="k">with</span> open(<span class="s">"data.csv"</span>, <span class="s">"rb"</span>) <span class="k">as</span> f:
+    file = client.beta.files.upload(file=f)
+
+session = client.beta.sessions.create(
+    agent=agent.id, environment_id=environment.id,
+    resources=[{<span class="s">"type"</span>: <span class="s">"file"</span>, <span class="s">"file_id"</span>: file.id, <span class="s">"mount_path"</span>: <span class="s">"/data.csv"</span>}],
+)
+<span class="c"># File nằm ở /mnt/session/uploads/data.csv (chỉ đọc)</span></code></pre>
+<ul>
+  <li><code>mount_path</code> được đặt dưới gốc <code>/mnt/session/uploads/</code>. Thư mục làm việc mặc định là <code>/workspace</code>.</li>
+  <li>Tối đa 999 file mỗi session.</li>
+</ul>
+
+<h3>Lấy kết quả ra (agent → host)</h3>
+<p>Agent ghi file vào <code>/mnt/session/outputs/</code>; sau đó bạn tải về qua Files API:</p>
+<pre><code>files = client.beta.files.list(scope_id=session.id, betas=[<span class="s">"managed-agents-2026-04-01"</span>])
+<span class="k">for</span> f <span class="k">in</span> files.data:
+    client.beta.files.download(f.id).write_to_file(f.filename)
+<span class="c"># Có độ trễ index ~1-3 giây sau khi session idle: danh sách rỗng thì thử lại.</span></code></pre>
+
+<h3>GitHub repository</h3>
+<pre><code>resources=[{
+    <span class="s">"type"</span>: <span class="s">"github_repository"</span>,
+    <span class="s">"url"</span>: <span class="s">"https://github.com/owner/repo"</span>,
+    <span class="s">"authorization_token"</span>: os.environ[<span class="s">"GITHUB_TOKEN"</span>],   <span class="c"># không bao giờ vào container</span>
+    <span class="s">"checkout"</span>: {<span class="s">"type"</span>: <span class="s">"branch"</span>, <span class="s">"name"</span>: <span class="s">"main"</span>},
+}]</code></pre>
+<p>Repo được clone vào <code>/workspace/&lt;tên-repo&gt;</code>. <code>git push</code> đi qua git proxy của Anthropic, proxy này chèn token. Để <strong>tạo Pull Request</strong>, agent cần thêm GitHub MCP server (xác thực qua vault).</p>
+</section>
+
+<!-- 11 -->
+<section id="outcomes">
+<h2>11. Outcomes: làm đến khi đạt rubric</h2>
+<p>Outcome biến session từ <em>hội thoại</em> thành <em>công việc có tiêu chí hoàn thành</em>. Bạn mô tả thế nào là “xong” bằng một rubric; một <strong>grader độc lập</strong> (context riêng) chấm từng vòng và trả lại các điểm còn thiếu theo từng tiêu chí. Agent sửa tiếp đến khi đạt yêu cầu hoặc hết <code>max_iterations</code>.</p>
+<pre><code>RUBRIC = <span class="s">"""# Report rubric
+- Output is a single `report.md` in /mnt/session/outputs/
+- Every claim cites a source URL
+- Includes a summary table with one row per competitor
+- No placeholder text, TODOs, or empty sections remain
+"""</span>
+client.beta.sessions.events.send(
+    session_id=session.id,
+    events=[{
+        <span class="s">"type"</span>: <span class="s">"user.define_outcome"</span>,
+        <span class="s">"description"</span>: <span class="s">"Write a competitor-pricing report as report.md"</span>,
+        <span class="s">"rubric"</span>: {<span class="s">"type"</span>: <span class="s">"text"</span>, <span class="s">"content"</span>: RUBRIC},
+        <span class="s">"max_iterations"</span>: 5,   <span class="c"># mặc định 3, tối đa 20</span>
+    }],
+)</code></pre>
+<table>
+  <tr><th><code>span.outcome_evaluation_end.result</code></th><th>Tiếp theo</th></tr>
+  <tr><td><code>satisfied</code></td><td>Đạt. Session chuyển sang idle.</td></tr>
+  <tr><td><code>needs_revision</code></td><td>Agent làm thêm một vòng.</td></tr>
+  <tr><td><code>max_iterations_reached</code></td><td>Dừng chấm; agent có thể sửa lần cuối.</td></tr>
+  <tr><td><code>failed</code></td><td>Rubric mâu thuẫn với nhiệm vụ.</td></tr>
+  <tr><td><code>interrupted</code></td><td>Có <code>user.interrupt</code>.</td></tr>
+</table>
+<div class="callout tip"><strong>Khi nào dùng outcome?</strong>Dùng khi session tạo ra <strong>một sản phẩm kiểm chứng được</strong>: báo cáo, file, PR, dataset. Không dùng cho chatbot, hỏi đáp, hỗ trợ khách hàng (mỗi câu trả lời không cần rubric). Viết tiêu chí cụ thể, chấm độc lập được (ví dụ “CSV có cột <code>price</code> dạng số”), tránh tiêu chí cảm tính (“dữ liệu trông ổn”). Gửi <code>define_outcome</code> thay cho <code>user.message</code>, không gửi cả hai.</div>
+</section>
+
+<!-- 12 -->
+<section id="memory">
+<h2>12. Memory stores: trí nhớ giữa các session</h2>
+<p>Mặc định, session mới không biết những gì agent đã học ở session trước. <strong>Memory store</strong> là tập tài liệu text nhỏ ở cấp workspace, tồn tại lâu dài và được mount vào container tại <code>/mnt/memory/&lt;tên-store&gt;/</code>. Agent đọc/ghi bằng các tool file thông thường; mỗi thay đổi tạo một <em>memory version</em> bất biến, dùng để audit và rollback.</p>
+<pre><code>store = client.beta.memory_stores.create(
+    name=<span class="s">"User Preferences"</span>,
+    description=<span class="s">"Per-user preferences and project context."</span>,  <span class="c"># viết cho model đọc</span>
+)
+session = client.beta.sessions.create(
+    agent=agent.id, environment_id=environment.id,
+    resources=[{
+        <span class="s">"type"</span>: <span class="s">"memory_store"</span>,
+        <span class="s">"memory_store_id"</span>: store.id,
+        <span class="s">"access"</span>: <span class="s">"read_write"</span>,      <span class="c"># hoặc "read_only"</span>
+        <span class="s">"instructions"</span>: <span class="s">"Check before starting any task."</span>,
+    }],
+)</code></pre>
+<ul>
+  <li>Tối đa 8 store mỗi session; chỉ gắn được lúc tạo session. Mỗi memory ≤ 100KB, nên chia thành nhiều file nhỏ.</li>
+  <li>Beta header riêng <code>agent-memory-2026-07-22</code> (SDK tự đặt). Gửi kèm cả header managed-agents sẽ bị lỗi 400.</li>
+</ul>
+<div class="callout warn"><strong>Không lưu bí mật trong memory</strong>Memory được đưa nguyên văn vào context của các session sau. Key lỡ ghi vào sẽ bị phát lại mãi. Bí mật phải để trong Vault.</div>
+</section>
+
+<!-- 13 -->
+<section id="multiagent">
+<h2>13. Multiagent: nhiều agent trong một session</h2>
+<p>Agent điều phối (coordinator) có thể giao việc cho agent khác trong cùng session. Mọi agent <strong>dùng chung container và filesystem</strong>, nhưng mỗi agent chạy trong một <strong>thread</strong> riêng với context, model, prompt và tools của riêng nó. Chỉ báo cáo của subagent được gửi về, nhờ đó context của coordinator luôn gọn.</p>
+<h3>Lộ trình 3 bước</h3>
+<ol>
+  <li><strong>Bắt đầu với <code>self</code></strong>: coordinator giao việc cho bản sao của chính nó.</li>
+  <li><strong>Chuyển việc đọc nhiều sang model rẻ hơn</strong>: worker chạy Haiku 5.5 (hoặc Sonnet 5.5 nếu cần phán đoán tốt hơn), prompt hẹp, ít tool.</li>
+  <li><strong>Thêm chuyên gia</strong>: reviewer, test writer…, mỗi agent có model, prompt và tool riêng.</li>
+</ol>
+<pre><code>worker = client.beta.agents.create(
+    name=<span class="s">"Web researcher"</span>,
+    description=<span class="s">"Fast, low-cost, read-only researcher. Give it one well-scoped question."</span>,
+    model=<span class="s">"claude-haiku-5-5"</span>,
+    system=<span class="s">"Answer exactly the question you are given... cite a source for every claim."</span>,
+    tools=[{<span class="s">"type"</span>: <span class="s">"agent_toolset_20260401"</span>,
+            <span class="s">"default_config"</span>: {<span class="s">"enabled"</span>: <span class="k">False</span>, <span class="s">"permission_policy"</span>: {<span class="s">"type"</span>: <span class="s">"auto"</span>}},
+            <span class="s">"configs"</span>: [{<span class="s">"name"</span>: n, <span class="s">"enabled"</span>: <span class="k">True</span>} <span class="k">for</span> n <span class="k">in</span> (<span class="s">"read"</span>, <span class="s">"grep"</span>, <span class="s">"web_fetch"</span>, <span class="s">"web_search"</span>)]}],
+)
+lead = client.beta.agents.create(
+    name=<span class="s">"Research lead"</span>,
+    model=<span class="s">"claude-opus-5-5"</span>,
+    system=<span class="s">"Plan the work. Delegate each reading-heavy question to Web researcher... Keep synthesis for yourself."</span>,
+    multiagent={
+        <span class="s">"type"</span>: <span class="s">"multiagent_20261001"</span>,
+        <span class="s">"subagents"</span>: {<span class="s">"type"</span>: <span class="s">"enabled"</span>, <span class="s">"predefined_agents"</span>: [worker.id, {<span class="s">"type"</span>: <span class="s">"self"</span>}]},
+        <span class="s">"workflows"</span>: {<span class="s">"type"</span>: <span class="s">"enabled"</span>},   <span class="c"># dynamic workflows: chạy nhiều agent theo pha</span>
+    },
+)</code></pre>
+<ul>
+  <li><code>multiagent</code> là trường cấp cao nhất của agent, không phải một mục trong <code>tools</code>.</li>
+  <li>Tối đa 20 mục roster, chỉ một cấp ủy quyền, tối đa 25 thread con mỗi session.</li>
+  <li><strong>Dynamic workflows</strong>: phù hợp cho việc có hàng trăm phần (ví dụ review hàng trăm tài liệu). Cần nói rõ trong system prompt khi nào thì khởi động một workflow run. Workflows tiêu tốn token, nên luôn đặt budget.</li>
+  <li><strong>Không dùng</strong> multiagent cho agent trả lời từng câu hỏi một (Q&amp;A, hỗ trợ khách hàng). Thêm agent “kiểm tra lại” chỉ nhân chi phí lên.</li>
+  <li><strong>Advisor</strong>: có thể cấu hình một model mạnh hơn để agent hỏi ý kiến giữa lượt.</li>
+</ul>
+</section>
+
+<!-- 14 -->
+<section id="budget">
+<h2>14. Ngân sách &amp; chi phí</h2>
+<p><strong>Session budget</strong> là trần chi phí cứng (USD, theo giá niêm yết), đặt lúc tạo session. Khi chạm trần, session <em>tạm dừng</em> ở <code>idle</code> với <code>stop_reason: budget_reached</code>. Session không bị hủy; nâng hoặc gỡ budget là session tự chạy tiếp.</p>
+<pre><code>session = client.beta.sessions.create(
+    agent=AGENT_ID, environment_id=ENVIRONMENT_ID,
+    budget={<span class="s">"type"</span>: <span class="s">"limit"</span>, <span class="s">"max_list_cost"</span>: {<span class="s">"amount"</span>: <span class="s">"2500"</span>, <span class="s">"currency"</span>: <span class="s">"USD"</span>}},  <span class="c"># "2500" cent = $25.00</span>
+)</code></pre>
+<ul>
+  <li>Phần được tính: token (theo giá model), web search ($10 / 1.000 lượt), thời gian chạy session ($0.08 / giờ).</li>
+  <li>Budget được kiểm tra <em>trước mỗi request tới model</em>, nên chi phí thực tế có thể vượt trần tối đa một request cho mỗi thread.</li>
+  <li>Chỉ đặt được lúc tạo. Sau đó chỉ có thể đổi mức trần hoặc gỡ (gỡ rồi thì không thêm lại được).</li>
+  <li>Theo dõi qua <code>session.usage</code> và sự kiện <code>span.model_request_end.model_usage</code>.</li>
+</ul>
+<div class="callout info"><strong>Phân biệt</strong>Session budget (Managed Agents) là trần cứng tính bằng USD, do nền tảng thực thi. <code>task_budget</code> (Messages API) là ngân sách token mang tính gợi ý để model tự điều tiết.</div>
+<h3>Tham số model trên agent</h3>
+<pre><code>model={<span class="s">"id"</span>: <span class="s">"claude-opus-5-5"</span>, <span class="s">"effort"</span>: <span class="s">"high"</span>}        <span class="c"># low | medium | high | xhigh | max</span>
+model={<span class="s">"id"</span>: <span class="s">"claude-opus-5-5"</span>, <span class="s">"speed"</span>: <span class="s">"fast"</span>}        <span class="c"># fast mode (giá cao hơn)</span>
+model={<span class="s">"id"</span>: <span class="s">"claude-opus-5-5"</span>, <span class="s">"inference_geo"</span>: <span class="s">"us"</span>}  <span class="c"># ghim vùng suy luận (data residency)</span></code></pre>
+</section>
+
+<!-- 15 -->
+<section id="deploy">
+<h2>15. Chạy theo lịch, webhook, self-hosted</h2>
+<h3>Scheduled deployments</h3>
+<p>Một deployment gói agent, environment, resources, vault cùng một lịch cron. Mỗi lần đến giờ, nó tự tạo một session.</p>
+<pre><code>deployment = client.beta.deployments.create(
+    name=<span class="s">"Weekly compliance scan"</span>,
+    agent=agent.id,
+    environment_id=environment.id,
+    initial_events=[{<span class="s">"type"</span>: <span class="s">"user.message"</span>,
+                     <span class="s">"content"</span>: [{<span class="s">"type"</span>: <span class="s">"text"</span>, <span class="s">"text"</span>: <span class="s">"Run the weekly compliance scan."</span>}]}],
+    schedule={<span class="s">"type"</span>: <span class="s">"cron"</span>, <span class="s">"expression"</span>: <span class="s">"0 20 * * 5"</span>, <span class="s">"timezone"</span>: <span class="s">"America/New_York"</span>},
+)
+<span class="c"># Kiểm tra deployment.schedule.upcoming_runs_at để xác nhận lịch</span></code></pre>
+<ul>
+  <li>Cron POSIX, múi giờ IANA, độ phân giải tối đa theo phút. Thời điểm chạy có jitter (tối đa 15% khoảng cách giữa hai lần chạy, không quá 9 phút).</li>
+  <li>Có thể pause, unpause, archive; deployment cũng có thể mang budget.</li>
+</ul>
+
+<h3>Webhooks</h3>
+<p>Thay vì giữ stream mở hay polling, Anthropic POST thông báo đổi trạng thái (ví dụ <code>session.status_idled</code>) tới endpoint HTTPS của bạn. Payload chỉ chứa ID, nên bạn phải tự gọi API để lấy trạng thái hiện tại. Endpoint được đăng ký trong Console (Manage → Webhooks), có ký HMAC. Dùng <code>client.beta.webhooks.unwrap(raw_body, headers=...)</code> để xác minh chữ ký, và truyền vào <strong>raw body</strong> (đừng parse JSON trước).</p>
+
+<h3>Self-hosted sandbox</h3>
+<p>Với <code>config: {"type": "self_hosted"}</code>, vòng lặp agent vẫn chạy ở Anthropic, nhưng bash và file thực thi trong hạ tầng của bạn. Worker của bạn chủ động long-poll ra ngoài; Anthropic không kết nối vào mạng của bạn.</p>
+<ol>
+  <li>Tạo environment <code>self_hosted</code>.</li>
+  <li>Tạo environment key trong Console (<code>ANTHROPIC_ENVIRONMENT_KEY</code>).</li>
+  <li>Chạy worker: <code>EnvironmentWorker.run()</code> trong SDK hoặc <code>ant beta:worker poll</code>.</li>
+</ol>
+<p>Giới hạn: không hỗ trợ credential <code>environment_variable</code> và resource <code>file</code>/<code>github_repository</code>; <code>web_search</code>/<code>web_fetch</code> vẫn chạy trên server Anthropic.</p>
+</section>
+
+<!-- 16 -->
+<section id="iac">
+<h2>16. Quản lý cấu hình bằng file (<code>ant apply</code>)</h2>
+<p>Cách được khuyến nghị: <strong>CLI quản lý control plane, SDK quản lý data plane</strong>. Agent, environment, skill, vault, deployment được định nghĩa thành file trong repo và đồng bộ bằng <code>ant apply</code>; code ứng dụng chỉ tạo session với ID đã lưu.</p>
+<pre><code>agents/summarizer.md          <span class="c"># YAML frontmatter = cấu hình agent, phần Markdown = system prompt</span>
+environments/cloud.yaml
+skills/pr-summary/SKILL.md
+memory_stores/notes.yaml
+vaults/team.yaml              <span class="c"># chỉ tên vault, không bao giờ chứa credential</span>
+deployments/nightly.md
+claude-lock.json              <span class="c"># do ant apply ghi, cần commit</span></code></pre>
+<pre><code>---
+<span class="c"># agents/summarizer.md</span>
+name: Summarizer
+model: claude-sonnet-5-5
+tools:
+  - type: agent_toolset_20260401
+    default_config: {permission_policy: {type: auto}}
+    configs:
+      - {name: web_fetch, enabled: false}
+      - {name: web_search, enabled: false}
+---
+You summarize pull requests for reviewers...</code></pre>
+<p>Đăng nhập: <code>ant auth login</code> (hoặc đặt biến <code>ANTHROPIC_API_KEY</code>). Vài lệnh vận hành hữu ích:</p>
+<pre><code>ant apply                                         <span class="c"># xem kế hoạch rồi tạo/cập nhật</span>
+ant beta:sessions list --transform '{id,title,status}' --format jsonl
+ant beta:sessions:events stream --session-id "$SID"   <span class="c"># xem event trực tiếp</span></code></pre>
+</section>
+
+<!-- 17 -->
+<section id="e2e">
+<h2>17. Ví dụ end-to-end (Python)</h2>
+<p>Gồm hai file: <code>setup.py</code> chạy <strong>một lần</strong>, <code>run.py</code> chạy <strong>mỗi lần</strong>. Cài đặt: <code>pip install anthropic</code>, sau đó <code>ant auth login</code> hoặc đặt <code>ANTHROPIC_API_KEY</code>.</p>
+<h4>setup.py</h4>
+<pre><code><span class="k">import</span> json, anthropic
+
+client = anthropic.Anthropic()
+
+environment = client.beta.environments.create(
+    name=<span class="s">"data-env"</span>,
+    config={<span class="s">"type"</span>: <span class="s">"cloud"</span>,
+            <span class="s">"networking"</span>: {<span class="s">"type"</span>: <span class="s">"limited"</span>, <span class="s">"allow_package_managers"</span>: <span class="k">True</span>}},
+)
+
+agent = client.beta.agents.create(
+    name=<span class="s">"CSV Analyst"</span>,
+    model={<span class="s">"id"</span>: <span class="s">"claude-opus-5-5"</span>, <span class="s">"effort"</span>: <span class="s">"high"</span>},
+    system=<span class="s">"You analyze CSV files with Python and write clear Markdown reports to /mnt/session/outputs/."</span>,
+    tools=[{
+        <span class="s">"type"</span>: <span class="s">"agent_toolset_20260401"</span>,
+        <span class="s">"default_config"</span>: {<span class="s">"enabled"</span>: <span class="k">True</span>, <span class="s">"permission_policy"</span>: {<span class="s">"type"</span>: <span class="s">"auto"</span>}},
+        <span class="s">"configs"</span>: [{<span class="s">"name"</span>: <span class="s">"web_fetch"</span>, <span class="s">"enabled"</span>: <span class="k">False</span>},
+                    {<span class="s">"name"</span>: <span class="s">"web_search"</span>, <span class="s">"enabled"</span>: <span class="k">False</span>}],
+    }],
+)
+
+json.dump({<span class="s">"agent_id"</span>: agent.id, <span class="s">"agent_version"</span>: agent.version,
+           <span class="s">"environment_id"</span>: environment.id}, open(<span class="s">"config.json"</span>, <span class="s">"w"</span>))
+print(<span class="s">"Saved config.json"</span>)</code></pre>
+
+<h4>run.py</h4>
+<pre><code><span class="k">import</span> json, anthropic
+
+client = anthropic.Anthropic()
+cfg = json.load(open(<span class="s">"config.json"</span>))
+
+<span class="c"># 1. Upload dữ liệu</span>
+<span class="k">with</span> open(<span class="s">"sales.csv"</span>, <span class="s">"rb"</span>) <span class="k">as</span> f:
+    data = client.beta.files.upload(file=f)
+
+<span class="c"># 2. Tạo session (ghim phiên bản agent, đặt trần $5)</span>
+session = client.beta.sessions.create(
+    agent={<span class="s">"type"</span>: <span class="s">"agent"</span>, <span class="s">"id"</span>: cfg[<span class="s">"agent_id"</span>], <span class="s">"version"</span>: cfg[<span class="s">"agent_version"</span>]},
+    environment_id=cfg[<span class="s">"environment_id"</span>],
+    title=<span class="s">"Sales analysis"</span>,
+    resources=[{<span class="s">"type"</span>: <span class="s">"file"</span>, <span class="s">"file_id"</span>: data.id, <span class="s">"mount_path"</span>: <span class="s">"/sales.csv"</span>}],
+    budget={<span class="s">"type"</span>: <span class="s">"limit"</span>, <span class="s">"max_list_cost"</span>: {<span class="s">"amount"</span>: <span class="s">"500"</span>, <span class="s">"currency"</span>: <span class="s">"USD"</span>}},
+)
+print(f<span class="s">"Trace: https://platform.claude.com/workspaces/default/sessions/{session.id}"</span>)
+
+<span class="c"># 3. Mở stream TRƯỚC, rồi giao việc dạng outcome</span>
+<span class="k">with</span> client.beta.sessions.events.stream(session_id=session.id) <span class="k">as</span> stream:
+    client.beta.sessions.events.send(session_id=session.id, events=[{
+        <span class="s">"type"</span>: <span class="s">"user.define_outcome"</span>,
+        <span class="s">"description"</span>: <span class="s">"Analyze /mnt/session/uploads/sales.csv and write report.md"</span>,
+        <span class="s">"rubric"</span>: {<span class="s">"type"</span>: <span class="s">"text"</span>, <span class="s">"content"</span>:
+            <span class="s">"- report.md exists in /mnt/session/outputs/\n"</span>
+            <span class="s">"- Includes monthly revenue table\n"</span>
+            <span class="s">"- Names top 3 products by revenue with figures\n"</span>
+            <span class="s">"- States any data-quality issues found\n"</span>},
+    }])
+    <span class="k">for</span> ev <span class="k">in</span> stream:
+        <span class="k">if</span> ev.type == <span class="s">"agent.message"</span>:
+            <span class="k">for</span> b <span class="k">in</span> ev.content:
+                <span class="k">if</span> b.type == <span class="s">"text"</span>: print(b.text, end=<span class="s">""</span>, flush=<span class="k">True</span>)
+        <span class="k">elif</span> ev.type <span class="k">in</span> (<span class="s">"agent.tool_use"</span>, <span class="s">"agent.mcp_tool_use"</span>) <span class="k">and</span> ev.evaluated_permission == <span class="s">"ask"</span>:
+            client.beta.sessions.events.send(session_id=session.id, events=[
+                {<span class="s">"type"</span>: <span class="s">"user.tool_confirmation"</span>, <span class="s">"tool_use_id"</span>: ev.id, <span class="s">"result"</span>: <span class="s">"deny"</span>}])  <span class="c"># không ai giám sát → deny</span>
+        <span class="k">elif</span> ev.type == <span class="s">"span.outcome_evaluation_end"</span>:
+            print(f<span class="s">"\n[grader] vòng {ev.iteration}: {ev.result}"</span>)
+        <span class="k">elif</span> ev.type == <span class="s">"session.status_idle"</span> <span class="k">and</span> ev.stop_reason.type != <span class="s">"requires_action"</span>:
+            <span class="k">break</span>
+        <span class="k">elif</span> ev.type == <span class="s">"session.status_terminated"</span>:
+            <span class="k">break</span>
+
+<span class="c"># 4. Tải kết quả</span>
+<span class="k">for</span> f <span class="k">in</span> client.beta.files.list(scope_id=session.id, betas=[<span class="s">"managed-agents-2026-04-01"</span>]).data:
+    client.beta.files.download(f.id).write_to_file(f.filename)
+    print(<span class="s">"Downloaded"</span>, f.filename)</code></pre>
+</section>
+
+<!-- 18 -->
+<section id="pitfalls">
+<h2>18. Lỗi thường gặp: checklist trước khi lên production</h2>
+<ul class="checklist">
+  <li>Agent được tạo <strong>một lần</strong>; runtime chỉ gọi <code>sessions.create()</code> với ID đã lưu.</li>
+  <li>Không truyền <code>model</code>/<code>system</code>/<code>tools</code> trực tiếp vào <code>sessions.create()</code> (chỉ qua <code>agent_with_overrides</code>).</li>
+  <li>Đổi hành vi bằng <em>update</em> agent, không tạo agent mới.</li>
+  <li>Mở stream <strong>trước</strong> khi gửi sự kiện; khi kết nối lại thì hợp nhất với <code>events.list</code> và loại trùng theo ID.</li>
+  <li>Thoát vòng lặp đúng: idle <strong>và</strong> <code>stop_reason != requires_action</code>.</li>
+  <li>Credential nằm trong Vault, không nằm trong prompt hay memory.</li>
+  <li>Tool web tắt mặc định; tool nhạy cảm đặt <code>always_ask</code>.</li>
+  <li>Đối chiếu tài nguyên trước khi chạy: mỗi hành động trong nhiệm vụ đều có tool tương ứng, mỗi MCP server có credential, mỗi host cần thiết đều được mở mạng.</li>
+  <li>Có budget cho session, nhất là khi bật multiagent hoặc workflows.</li>
+  <li>Không dựa vào timeout của <code>requests</code>/<code>httpx</code> làm giới hạn thời gian tổng (đó là timeout theo từng chunk), mà dùng SDK.</li>
+  <li><strong>Archive là vĩnh viễn</strong> (không có unarchive): không archive agent, environment, session production chỉ để “dọn dẹp”.</li>
+  <li><code>terminated</code> không có nghĩa là lỗi; phải đọc session để phân biệt.</li>
+</ul>
+</section>
+
+<!-- 19 -->
+<section id="bai-tap">
+<h2>19. Bài tập &amp; câu hỏi ôn tập</h2>
+<h3>Bài tập thực hành</h3>
+<ol>
+  <li><strong>Hello agent</strong>: tạo environment và agent tối giản, mở session, hỏi agent “liệt kê phiên bản Python trong container”, in toàn bộ sự kiện nhận được và quan sát thứ tự của chúng.</li>
+  <li><strong>Custom tool</strong>: thêm tool <code>get_exchange_rate(currency)</code> do ứng dụng của bạn thực thi; xử lý vòng <code>agent.custom_tool_use</code> → <code>user.custom_tool_result</code>.</li>
+  <li><strong>Permission</strong>: đặt <code>bash</code> ở <code>always_ask</code>; viết hàm <code>approve()</code> hỏi người dùng qua terminal; thử dùng <code>deny_message</code> để hướng agent đổi cách làm.</li>
+  <li><strong>Versioning</strong>: cập nhật system prompt của agent, chạy hai session ghim version 1 và version 2, so sánh kết quả.</li>
+  <li><strong>Outcome</strong>: viết rubric 5–7 tiêu chí cho một báo cáo, quan sát các vòng <code>needs_revision</code>.</li>
+  <li><strong>Memory</strong>: tạo memory store “sở thích người dùng”; session 1 ghi sở thích, session 2 đọc lại.</li>
+  <li><strong>Nâng cao</strong>: dựng coordinator Opus + worker Haiku để nghiên cứu 5 đối thủ cạnh tranh, kèm budget $10.</li>
+</ol>
+<h3>Câu hỏi ôn tập</h3>
+<details><summary>1. Vòng lặp agent chạy ở đâu? Tool chạy ở đâu?</summary>Vòng lặp chạy ở tầng orchestration của Anthropic. Tool (bash, file, code) chạy trong container của session, hoặc trong hạ tầng của bạn nếu dùng self-hosted. Riêng web search/fetch luôn chạy trên server Anthropic.</details>
+<details><summary>2. Vì sao không nên gọi <code>agents.create()</code> mỗi lần chạy?</summary>Vì sẽ sinh agent mồ côi, tốn độ trễ và mất các lợi ích của versioning (tái lập kết quả, rollback, A/B test).</details>
+<details><summary>3. Session đang <code>idle</code> với <code>stop_reason: requires_action</code> nghĩa là gì?</summary>Session đang chờ bạn: xác nhận một tool (<code>user.tool_confirmation</code>) hoặc trả kết quả custom tool. Lúc này gửi <code>user.message</code> sẽ bị lỗi 400.</details>
+<details><summary>4. <code>auto</code> khác <code>always_ask</code> thế nào?</summary><code>auto</code> để server tự quyết định cho chạy, từ chối, hay tạm dừng hỏi bạn; lời gọi được đánh giá là an toàn sẽ chạy mà không cần người duyệt. <code>always_ask</code> luôn dừng lại chờ người xác nhận.</details>
+<details><summary>5. Credential <code>environment_variable</code> bảo vệ bí mật như thế nào?</summary>Sandbox chỉ thấy placeholder; giá trị thật được thay vào header/body của request ở egress, và chỉ với các host được phép. Code trong sandbox không đọc được secret.</details>
+<details><summary>6. Khi nào dùng <code>user.define_outcome</code> thay cho <code>user.message</code>?</summary>Khi session tạo ra một sản phẩm kiểm chứng được (báo cáo, file, PR, dataset). Không dùng cho hội thoại hay hỏi đáp từng câu.</details>
+<details><summary>7. Mất kết nối SSE giữa chừng thì xử lý thế nào?</summary>Mở lại stream, lấy lịch sử bằng <code>events.list</code>, loại trùng theo <code>event.id</code>, rồi xử lý các tool đang chờ mà bạn đã bỏ lỡ.</details>
+<details><summary>8. Session chạm budget thì làm sao cho nó chạy tiếp?</summary>Cập nhật budget lên một mức cao hơn chi phí đã dùng, hoặc gỡ budget (<code>budget: null</code>). Không có event nào tự làm session chạy tiếp được.</details>
+</section>
+
+<footer>
+  <p><strong>Nguồn:</strong> tổng hợp từ tài liệu tham khảo chính thức về Claude Managed Agents của Anthropic (overview, core concepts, environments, tools &amp; vaults, events, outcomes, memory, multiagent, scheduled deployments, webhooks, self-hosted sandboxes, Python SDK). Tài liệu gốc: <code>https://platform.claude.com/docs/en/managed-agents/</code>.</p>
+  <p>Managed Agents đang ở giai đoạn beta (header <code>managed-agents-2026-04-01</code>). Tên trường, giới hạn và giá có thể thay đổi, nên hãy kiểm tra lại tài liệu chính thức trước mỗi khóa học.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

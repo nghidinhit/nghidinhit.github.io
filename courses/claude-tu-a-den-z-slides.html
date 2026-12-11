@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude từ A đến Z — Khóa học cho người mới bắt đầu</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f1e1c; --muted: #6b6760; --line: #e4e0d8;
+    --accent: #c15f3c; --accent-soft: #f6e7df; --panel: #f4f2ed;
+    --ok: #2f7d4f; --ok-soft: #e4f2ea; --warn: #a15c00; --warn-soft: #fbf0dc;
+    --bad: #b03a2e; --bad-soft: #f8e3e0; --info: #2a5d8f; --info-soft: #e3edf7;
+    --W: 1280px; --H: 720px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #2b2a27; overflow: hidden;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--fg); }
+
+  /* ---------- Stage & slides ---------- */
+  #stage { position: absolute; left: 50%; top: 50%; width: var(--W); height: var(--H);
+    transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); padding: 64px 84px 70px;
+    display: none; flex-direction: column; overflow: hidden; border-radius: 4px; }
+  .slide.active { display: flex; }
+  .slide h1 { font-size: 54px; line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.5px; }
+  .slide h2 { font-size: 40px; line-height: 1.2; margin: 0 0 26px; letter-spacing: -0.3px; }
+  .slide h2 .tag { font-size: 15px; font-weight: 600; color: var(--accent); background: var(--accent-soft);
+    padding: 4px 10px; border-radius: 99px; vertical-align: middle; margin-left: 10px; letter-spacing: 0; }
+  .slide h3 { font-size: 24px; margin: 0 0 10px; }
+  .slide p, .slide li { font-size: 25px; line-height: 1.5; }
+  .slide p { margin: 0 0 14px; }
+  .slide ul, .slide ol { margin: 0; padding-left: 34px; }
+  .slide li { margin: 0 0 12px; }
+  .slide li::marker { color: var(--accent); }
+  .slide .lead { font-size: 28px; color: var(--muted); }
+  .slide .small, .slide .small li, .slide .small p { font-size: 20px; }
+  .slide .muted { color: var(--muted); }
+  .slide b, .slide strong { color: #000; }
+  .slide em.term { font-style: normal; color: var(--accent); font-weight: 600; }
+  .slide code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em;
+    background: var(--panel); padding: 1px 6px; border-radius: 4px; }
+  .slide .footer { position: absolute; left: 84px; right: 84px; bottom: 22px; display: flex;
+    justify-content: space-between; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  .slide .footer .brand { font-weight: 600; color: var(--accent); }
+
+  /* Title / module cover */
+  .slide.cover { background: linear-gradient(135deg, #c15f3c 0%, #8f3f24 100%); color: #fff; justify-content: center; }
+  .slide.cover h1 { font-size: 68px; color: #fff; }
+  .slide.cover .lead, .slide.cover p { color: #fbe9e1; }
+  .slide.cover b { color: #fff; }
+  .slide.cover .kicker { font-size: 20px; letter-spacing: 3px; text-transform: uppercase; opacity: .85; margin-bottom: 16px; }
+  .slide.cover .footer { color: #fbe9e1; border-color: rgba(255,255,255,.25); }
+  .slide.cover .footer .brand { color: #fff; }
+  .slide.cover .big-num { position: absolute; right: 70px; bottom: 30px; font-size: 300px; font-weight: 800;
+    opacity: .12; line-height: 1; }
+  .slide.module { background: #1f1e1c; color: #fff; justify-content: center; }
+  .slide.module h1 { color: #fff; font-size: 64px; }
+  .slide.module .kicker { color: #f0a07f; font-size: 22px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 14px; }
+  .slide.module p, .slide.module li { color: #d8d3ca; }
+  .slide.module b { color: #fff; }
+  .slide.module .big-num { position: absolute; right: 70px; bottom: 10px; font-size: 340px; font-weight: 800;
+    color: var(--accent); opacity: .35; line-height: 1; }
+  .slide.module .footer { border-color: #3a3835; }
+
+  /* Layout helpers */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; min-height: 0; }
+  .cols.c3 { grid-template-columns: 1fr 1fr 1fr; gap: 26px; }
+  .cols.c4 { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .cols.wide-left { grid-template-columns: 1.4fr 1fr; }
+  .center { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; flex: 1; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .card h3 { color: var(--accent); }
+  .card p, .card li { font-size: 21px; }
+  .card .icon { font-size: 40px; line-height: 1; margin-bottom: 10px; }
+  .box { border-radius: 12px; padding: 18px 24px; margin: 8px 0; font-size: 23px; }
+  .box p, .box li { font-size: 22px; }
+  .box.ok { background: var(--ok-soft); border-left: 6px solid var(--ok); }
+  .box.warn { background: var(--warn-soft); border-left: 6px solid var(--warn); }
+  .box.bad { background: var(--bad-soft); border-left: 6px solid var(--bad); }
+  .box.info { background: var(--info-soft); border-left: 6px solid var(--info); }
+  .box.accent { background: var(--accent-soft); border-left: 6px solid var(--accent); }
+  .box .label { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: block; }
+  .box.ok .label { color: var(--ok); } .box.bad .label { color: var(--bad); }
+  .box.warn .label { color: var(--warn); } .box.info .label { color: var(--info); } .box.accent .label { color: var(--accent); }
+  .prompt { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 19px !important; line-height: 1.5;
+    white-space: pre-wrap; margin: 0; }
+
+  /* Chat mock */
+  .chat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px;
+    display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 85%; padding: 12px 18px; border-radius: 16px; font-size: 20px; line-height: 1.45; }
+  .msg.user { align-self: flex-end; background: #ece9e2; border-bottom-right-radius: 4px; }
+  .msg.ai { align-self: flex-start; background: var(--accent-soft); border-bottom-left-radius: 4px; }
+  .msg .who { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 1px; }
+  .msg.ai .who { color: var(--accent); }
+
+  /* Steps */
+  .steps { display: flex; gap: 16px; align-items: stretch; }
+  .step { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; position: relative; }
+  .step .n { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 10px; }
+  .step p { font-size: 20px; margin: 0; }
+  .step h3 { font-size: 22px; }
+
+  /* Table */
+  table.t { border-collapse: collapse; width: 100%; font-size: 21px; }
+  table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 11px 14px; text-align: left; vertical-align: top; }
+  table.t th { background: var(--panel); font-size: 18px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+
+  /* Quiz */
+  .quiz { display: flex; flex-direction: column; gap: 12px; }
+  .q { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; cursor: pointer; }
+  .q .qt { font-size: 22px; font-weight: 600; }
+  .q .qa { font-size: 20px; color: var(--ok); margin-top: 6px; display: none; }
+  .q.open .qa { display: block; }
+  .q .qt::before { content: "❓ "; }
+  .q.open .qt::before { content: "✅ "; }
+  .hint { font-size: 16px; color: var(--muted); margin-top: 6px; }
+
+  /* Exercise */
+  .exercise { background: var(--ok-soft); border: 2px dashed var(--ok); border-radius: 16px; padding: 22px 28px; }
+  .exercise .label { color: var(--ok); font-weight: 700; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; display: block; margin-bottom: 8px; }
+
+  /* Pill grid */
+  .pills { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pill { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 10px 20px; font-size: 20px; }
+  .pill b { color: var(--accent); }
+
+  /* Speaker notes */
+  aside.notes { display: none; }
+  #notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #111;
+    color: #eee; font-size: 17px; line-height: 1.55; padding: 14px 24px 16px; border-top: 3px solid var(--accent);
+    display: none; z-index: 30; }
+  #notes-panel .h { color: #f0a07f; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  body.show-notes #notes-panel { display: block; }
+
+  /* HUD */
+  #hud { position: fixed; right: 16px; bottom: 14px; display: flex; gap: 8px; align-items: center; z-index: 40;
+    font-size: 13px; color: #cfcac2; opacity: 0; transition: opacity .2s; }
+  #hud:hover { opacity: 1; }
+  #hud button { background: #3a3835; color: #eee; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+  #hud button:hover { background: var(--accent); }
+  #progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--accent); z-index: 40; transition: width .2s; }
+  #help { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(20,20,20,.85); color: #eee; font-size: 14px;
+    padding: 8px 16px; border-radius: 8px; z-index: 40; transition: opacity .6s; }
+  #help.hide { opacity: 0; pointer-events: none; }
+
+  /* Overview */
+  body.overview { overflow: auto; }
+  body.overview #stage { position: static; transform: none !important; width: auto; height: auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; padding: 24px; }
+  body.overview .slide { display: flex; position: relative; width: var(--W); height: var(--H); transform: scale(.25);
+    transform-origin: top left; margin-bottom: calc(var(--H) * -0.75); margin-right: calc(var(--W) * -0.75); cursor: pointer;
+    outline: 4px solid transparent; }
+  body.overview .slide.active { outline-color: var(--accent); }
+  body.overview .slide:hover { outline-color: #f0a07f; }
+  body.overview #notes-panel, body.overview #help { display: none !important; }
+
+  /* Print: one slide per page */
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: #fff; overflow: visible; height: auto; }
+    #stage { position: static; transform: none !important; width: auto; height: auto; }
+    .slide { display: flex !important; position: relative; width: 1280px; height: 720px; page-break-after: always; border-radius: 0; }
+    .q .qa { display: block; }
+    #hud, #progress, #notes-panel, #help { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage">
+
+<!-- ===================== MỞ ĐẦU ===================== -->
+<section class="slide cover" data-module="Mở đầu">
+  <div class="kicker">Khóa học cho người mới bắt đầu</div>
+  <h1>Claude từ A đến Z</h1>
+  <p class="lead" style="font-size:30px">Làm quen với trí tuệ nhân tạo và dùng Claude thành thạo trong học tập, công việc và đời sống</p>
+  <p style="margin-top:30px;font-size:22px">7 module · Không cần biết lập trình · Không cần biết gì về AI trước đó</p>
+  <div class="big-num">A–Z</div>
+  <aside class="notes">Chào mừng học viên. Nhấn mạnh: khóa học dành cho người chưa từng dùng AI. Mục tiêu cuối khóa: mỗi người tự tin mở Claude, đặt câu hỏi tốt, kiểm chứng câu trả lời và dùng nó an toàn. Đề nghị học viên mang theo điện thoại hoặc laptop để thực hành ngay trong buổi học.</aside>
+</section>
+
+<section class="slide" data-module="Mở đầu">
+  <h2>Lộ trình khóa học</h2>
+  <div class="cols c4" style="grid-template-rows:auto auto">
+    <div class="card"><div class="icon">🧠</div><h3>1. AI là gì?</h3><p>Hiểu AI bằng ngôn ngữ đời thường</p></div>
+    <div class="card"><div class="icon">👋</div><h3>2. Làm quen Claude</h3><p>Claude là ai, dùng ở đâu, gói nào</p></div>
+    <div class="card"><div class="icon">💬</div><h3>3. Trò chuyện đầu tiên</h3><p>Giao diện và thao tác cơ bản</p></div>
+    <div class="card"><div class="icon">✍️</div><h3>4. Đặt câu hỏi hay</h3><p>Nghệ thuật viết prompt</p></div>
+    <div class="card"><div class="icon">🧰</div><h3>5. Ứng dụng thực tế</h3><p>Viết, học, làm việc, đời sống</p></div>
+    <div class="card"><div class="icon">🚀</div><h3>6. Tính năng nâng cao</h3><p>File, Projects, Artifacts, kết nối</p></div>
+    <div class="card"><div class="icon">🛡️</div><h3>7. An toàn & trách nhiệm</h3><p>Kiểm chứng, bảo mật, đạo đức</p></div>
+    <div class="card" style="background:var(--accent-soft)"><div class="icon">🎓</div><h3>Tổng kết</h3><p>Ôn tập và lộ trình tự học</p></div>
+  </div>
+  <aside class="notes">Mỗi module tương ứng khoảng một buổi 60–90 phút. Module 4 (prompt) là quan trọng nhất, có thể chia thành hai buổi nếu lớp cần nhiều thời gian thực hành.</aside>
+</section>
+
+<section class="slide" data-module="Mở đầu">
+  <h2>Học thế nào cho hiệu quả?</h2>
+  <div class="cols wide-left">
+    <ul>
+      <li><b>Vừa nghe vừa làm:</b> mở Claude song song và thử ngay</li>
+      <li><b>Không sợ sai:</b> bạn không thể "làm hỏng" Claude</li>
+      <li><b>Hỏi như hỏi một người:</b> dùng tiếng Việt tự nhiên</li>
+      <li><b>Ghi lại câu hỏi hay</b> vào sổ tay prompt của riêng bạn</li>
+      <li><b>Luôn tự kiểm tra</b> thông tin quan trọng</li>
+    </ul>
+    <div class="box accent" style="align-self:center">
+      <span class="label">Mẹo</span>
+      Cuối mỗi module có <b>bài tập</b> 🟩 và <b>câu hỏi ôn tập</b> ❓ — bấm vào câu hỏi để xem đáp án.
+    </div>
+  </div>
+  <aside class="notes">Giải thích quy ước trình chiếu: khung xanh nét đứt là bài tập, khung vàng là cảnh báo. Khuyến khích học viên tạo một file ghi chú (Google Docs, Notes trên điện thoại) để lưu những câu hỏi hiệu quả.</aside>
+</section>
+
+<!-- ===================== MODULE 1 ===================== -->
+<section class="slide module" data-module="Module 1 · AI là gì?">
+  <div class="kicker">Module 1</div>
+  <h1>AI là gì?</h1>
+  <p style="font-size:26px">Hiểu trí tuệ nhân tạo mà không cần một công thức toán nào</p>
+  <div class="big-num">1</div>
+  <aside class="notes">Mục tiêu module: học viên giải thích được AI, máy học và chatbot bằng lời của chính mình; biết AI giỏi gì và hạn chế gì.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>Bạn đã dùng AI mỗi ngày mà không biết</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">🗺️</div><h3>Bản đồ</h3><p>Google Maps dự đoán kẹt xe và gợi ý đường nhanh nhất</p></div>
+    <div class="card"><div class="icon">🎬</div><h3>Gợi ý</h3><p>YouTube, Netflix, TikTok đoán video bạn muốn xem tiếp</p></div>
+    <div class="card"><div class="icon">📷</div><h3>Camera</h3><p>Điện thoại nhận diện khuôn mặt, làm đẹp ảnh tự động</p></div>
+    <div class="card"><div class="icon">📧</div><h3>Thư rác</h3><p>Gmail tự lọc email lừa đảo vào hộp Spam</p></div>
+    <div class="card"><div class="icon">⌨️</div><h3>Bàn phím</h3><p>Gợi ý từ tiếp theo khi bạn gõ tin nhắn</p></div>
+    <div class="card"><div class="icon">🗣️</div><h3>Trợ lý giọng nói</h3><p>"Hey Siri", "OK Google" hiểu lời bạn nói</p></div>
+  </div>
+  <aside class="notes">Hỏi lớp: "Ai đã từng dùng ít nhất một trong những thứ này?" — gần như tất cả sẽ giơ tay. Thông điệp: AI không xa lạ, nó đã ở trong túi bạn.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>Trí tuệ nhân tạo (AI) là gì?</h2>
+  <div class="box accent" style="font-size:28px;margin-bottom:26px">
+    <b>AI</b> (Artificial Intelligence) là phần mềm có thể làm những việc mà trước đây ta nghĩ <b>chỉ con người mới làm được</b>: hiểu ngôn ngữ, nhận ra hình ảnh, đưa ra gợi ý, viết văn…
+  </div>
+  <div class="cols">
+    <div class="card"><h3>📐 Phần mềm thông thường</h3><p>Làm đúng <b>từng bước</b> lập trình viên viết sẵn.</p><p class="muted">Ví dụ: máy tính bỏ túi — bấm 2 + 2 luôn ra 4.</p></div>
+    <div class="card"><h3>🧠 Phần mềm AI</h3><p><b>Tự học quy luật</b> từ rất nhiều ví dụ, rồi áp dụng cho tình huống mới.</p><p class="muted">Ví dụ: nhận ra con mèo trong một bức ảnh nó chưa từng thấy.</p></div>
+  </div>
+  <aside class="notes">Điểm mấu chốt: phần mềm thường = làm theo luật do người viết; AI = học luật từ dữ liệu. Không cần đi sâu thêm.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>Máy học: dạy máy như dạy một đứa trẻ</h2>
+  <div class="steps" style="margin-bottom:26px">
+    <div class="step"><div class="n">1</div><h3>Cho xem ví dụ</h3><p>Cho bé xem hàng trăm ảnh và nói "đây là con mèo", "đây là con chó"</p></div>
+    <div class="step"><div class="n">2</div><h3>Tự rút ra quy luật</h3><p>Bé tự nhận ra: tai nhọn, ria dài, kêu "meo" → mèo</p></div>
+    <div class="step"><div class="n">3</div><h3>Áp dụng cái mới</h3><p>Gặp một con mèo lạ, bé vẫn nhận ra ngay</p></div>
+  </div>
+  <div class="box info"><span class="label">Thuật ngữ</span><em class="term">Máy học</em> (Machine Learning): máy tính học từ rất nhiều ví dụ (gọi là <em class="term">dữ liệu</em>) thay vì được dạy từng quy tắc.</div>
+  <aside class="notes">Ví dụ đứa trẻ giúp người học hiểu rằng AI không "được lập trình để biết con mèo", mà tự rút ra quy luật. Đây cũng là lý do AI có thể sai: nếu ví dụ ít hoặc lệch, quy luật nó học cũng lệch.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>Mô hình ngôn ngữ lớn (LLM) hoạt động thế nào?</h2>
+  <div class="cols wide-left">
+    <div>
+      <p>Hãy điền từ còn thiếu:</p>
+      <div class="box accent" style="font-size:30px;text-align:center;margin:10px 0 20px">"Ăn quả nhớ kẻ ___ cây"</div>
+      <p>Bạn đoán ngay được: <b>"trồng"</b>. Vì bạn đã đọc, nghe câu này rất nhiều lần.</p>
+      <p>Một <em class="term">mô hình ngôn ngữ lớn</em> (Large Language Model – LLM) làm điều tương tự, nhưng đã "đọc" một lượng văn bản khổng lồ: sách, báo, trang web…</p>
+    </div>
+    <div class="card" style="align-self:center">
+      <h3>Nhờ đoán chữ cực giỏi, nó có thể:</h3>
+      <ul class="small"><li>Trả lời câu hỏi</li><li>Viết email, bài văn</li><li>Tóm tắt, dịch thuật</li><li>Giải thích khái niệm khó</li><li>Lập kế hoạch, lên ý tưởng</li></ul>
+    </div>
+  </div>
+  <aside class="notes">Đơn giản hóa có chủ đích: LLM dự đoán phần tiếp theo của văn bản, từng chút một. Khi được huấn luyện trên dữ liệu đủ lớn và được tinh chỉnh thêm, khả năng "đoán tiếp" này trở thành khả năng trò chuyện, suy luận và viết. Claude là một LLM.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>Chatbot AI: trò chuyện với một LLM</h2>
+  <div class="cols">
+    <div>
+      <p><em class="term">Chatbot</em> là giao diện để bạn <b>nhắn tin qua lại</b> với AI, giống như Zalo hay Messenger.</p>
+      <p>Bạn gõ câu hỏi → AI đọc → AI viết câu trả lời.</p>
+      <p>Các chatbot nổi tiếng: <b>Claude</b> (Anthropic), ChatGPT (OpenAI), Gemini (Google), Copilot (Microsoft)…</p>
+    </div>
+    <div class="chat">
+      <div class="msg user"><span class="who">Bạn</span>Giải thích cầu vồng cho bé 6 tuổi</div>
+      <div class="msg ai"><span class="who">Claude</span>Con biết không, ánh nắng trông trắng nhưng thật ra có rất nhiều màu trốn bên trong! Khi trời mưa, những giọt nước nhỏ xíu giống như chiếc lăng kính, tách các màu ra thành 7 dải: đỏ, cam, vàng…</div>
+    </div>
+  </div>
+  <aside class="notes">Demo trực tiếp nếu có thể: mở Claude và gõ đúng câu này. Cho học viên thấy câu trả lời được viết ra từng chữ.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>AI giỏi gì và kém gì?</h2>
+  <div class="cols">
+    <div class="box ok"><span class="label">👍 Rất giỏi</span>
+      <ul><li>Viết, sửa, tóm tắt văn bản</li><li>Giải thích dễ hiểu</li><li>Lên ý tưởng, gợi ý nhiều phương án</li><li>Dịch và chuyển giọng văn</li><li>Làm việc không biết mệt, 24/7</li></ul></div>
+    <div class="box warn"><span class="label">👎 Cần cẩn thận</span>
+      <ul><li>Có thể <b>bịa thông tin</b> nghe rất thuyết phục</li><li>Không biết tin tức mới nếu không tra cứu</li><li>Không biết hoàn cảnh riêng của bạn nếu bạn không kể</li><li>Không thay thế bác sĩ, luật sư, kế toán</li></ul></div>
+  </div>
+  <aside class="notes">Đây là slide nền tảng cho Module 7. Nhấn mạnh: AI nói sai với giọng rất tự tin, nên người dùng phải tự kiểm chứng các thông tin quan trọng.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>Những hiểu lầm phổ biến về AI</h2>
+  <table class="t">
+    <tr><th style="width:42%">Hiểu lầm</th><th>Sự thật</th></tr>
+    <tr><td>❌ "AI có cảm xúc và ý thức như người"</td><td>AI tạo ra văn bản <b>giống</b> người viết, nhưng đó không phải bằng chứng nó có cảm xúc hay ý thức như con người</td></tr>
+    <tr><td>❌ "AI biết tất cả mọi thứ"</td><td>AI chỉ biết những gì có trong dữ liệu học, và có <b>mốc thời gian</b> kiến thức</td></tr>
+    <tr><td>❌ "AI trả lời là luôn đúng"</td><td>AI có thể sai, nhất là với số liệu, tên riêng, trích dẫn</td></tr>
+    <tr><td>❌ "Dùng AI là gian lận"</td><td>Dùng <b>minh bạch</b> và có hiểu biết là kỹ năng, giống như dùng máy tính</td></tr>
+    <tr><td>❌ "AI sẽ thay thế tôi"</td><td>Người <b>biết dùng AI</b> sẽ làm tốt hơn và nhanh hơn</td></tr>
+  </table>
+  <aside class="notes">Có thể cho cả lớp bình chọn đúng/sai trước khi lật đáp án. Tránh tranh luận triết học quá sâu về ý thức. Chỉ cần nhấn mạnh rằng câu trả lời trôi chảy không chứng minh AI có cảm xúc.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>Ôn tập Module 1 <span class="tag">Bấm để xem đáp án</span></h2>
+  <div class="quiz">
+    <div class="q"><div class="qt">Điểm khác biệt chính giữa AI và phần mềm thông thường là gì?</div><div class="qa">AI tự học quy luật từ nhiều ví dụ (dữ liệu), còn phần mềm thường làm theo các bước được viết sẵn.</div></div>
+    <div class="q"><div class="qt">LLM là viết tắt của gì, và nó làm việc gì?</div><div class="qa">Large Language Model, tức mô hình ngôn ngữ lớn. Nó học từ lượng văn bản khổng lồ và tạo văn bản bằng cách đoán phần tiếp theo.</div></div>
+    <div class="q"><div class="qt">Kể tên 2 việc AI làm giỏi và 2 điều cần cẩn thận.</div><div class="qa">Giỏi: viết/tóm tắt, giải thích, lên ý tưởng, dịch. Cẩn thận: có thể bịa thông tin, không biết tin mới, không thay chuyên gia.</div></div>
+    <div class="q"><div class="qt">Đúng hay sai: "Câu trả lời của AI càng tự tin thì càng đúng."</div><div class="qa">Sai. AI có thể nói sai với giọng rất chắc chắn, nên phải tự kiểm chứng.</div></div>
+  </div>
+  <aside class="notes">Gọi ngẫu nhiên học viên trả lời trước khi bấm hiện đáp án.</aside>
+</section>
+
+<section class="slide" data-module="Module 1 · AI là gì?">
+  <h2>Tóm tắt Module 1</h2>
+  <div class="center" style="align-items:stretch;text-align:left">
+    <div class="box accent"><b>AI</b> = phần mềm học từ dữ liệu để làm việc "giống con người"</div>
+    <div class="box accent"><b>LLM</b> = AI chuyên về ngôn ngữ, học từ lượng văn bản khổng lồ</div>
+    <div class="box accent"><b>Chatbot</b> = cách ta trò chuyện với LLM qua tin nhắn</div>
+    <div class="box warn"><b>Luôn nhớ:</b> AI rất giỏi nhưng có thể sai, và bạn là người kiểm chứng</div>
+  </div>
+  <aside class="notes">Chuyển tiếp: "Giờ ta đã biết AI là gì, hãy gặp một AI cụ thể: Claude."</aside>
+</section>
+
+<!-- ===================== MODULE 2 ===================== -->
+<section class="slide module" data-module="Module 2 · Làm quen Claude">
+  <div class="kicker">Module 2</div>
+  <h1>Làm quen Claude</h1>
+  <p style="font-size:26px">Claude là ai, ai tạo ra, dùng ở đâu và chọn gói nào</p>
+  <div class="big-num">2</div>
+  <aside class="notes">Mục tiêu: học viên biết Claude là gì, phân biệt được các dòng model, các gói sử dụng, và tự tạo được tài khoản.</aside>
+</section>
+
+<section class="slide" data-module="Module 2 · Làm quen Claude">
+  <h2>Claude là gì?</h2>
+  <div class="cols wide-left">
+    <div>
+      <p><b>Claude</b> là một trợ lý AI do công ty <b>Anthropic</b> (Mỹ) phát triển.</p>
+      <p>Bạn có thể trò chuyện với Claude bằng <b>tiếng Việt</b> để hỏi đáp, viết lách, học tập, phân tích tài liệu, lên kế hoạch…</p>
+      <p>Anthropic được thành lập năm 2021, với trọng tâm là <b>nghiên cứu AI an toàn</b>.</p>
+    </div>
+    <div class="card" style="align-self:center;text-align:center">
+      <div style="font-size:110px;line-height:1;color:var(--accent);font-weight:800">✱</div>
+      <h3 style="font-size:30px">Claude</h3>
+      <p class="muted">claude.ai</p>
+    </div>
+  </div>
+  <aside class="notes">Không cần đi sâu lịch sử công ty. Ý chính: Claude là sản phẩm của Anthropic, một công ty đặt trọng tâm vào an toàn AI. Điều này ảnh hưởng đến cách Claude cư xử, sẽ nói ở slide sau.</aside>
+</section>
+
+<section class="slide" data-module="Module 2 · Làm quen Claude">
+  <h2>Claude được tạo ra để làm gì?</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">🤝</div><h3>Hữu ích</h3><p>Giúp bạn hoàn thành việc thật: viết, học, phân tích, giải quyết vấn đề</p></div>
+    <div class="card"><div class="icon">🪞</div><h3>Trung thực</h3><p>Cố gắng nói rõ khi không chắc chắn, không giả vờ biết điều mình không biết</p></div>
+    <div class="card"><div class="icon">🛡️</div><h3>An toàn</h3><p>Từ chối giúp những việc gây hại cho người khác</p></div>
+  </div>
+  <div class="box info" style="margin-top:26px"><span class="label">Điều bạn sẽ thấy</span>Claude có thể nói "Tôi không chắc" hoặc đặt câu hỏi ngược lại để hiểu rõ bạn cần gì. Đó là dấu hiệu tốt!</div>
+  <aside class="notes">Lưu ý với học viên: thỉnh thoảng Claude có thể từ chối một yêu cầu vô hại vì hiểu nhầm. Khi đó chỉ cần giải thích rõ mục đích của bạn.</aside>
+</section>
+
+<section class="slide" data-module="Module 2 · Làm quen Claude">
+  <h2>Claude và các trợ lý AI khác</h2>
+  <table class="t">
+    <tr><th>Trợ lý</th><th>Công ty</th><th>Điểm chung</th></tr>
+    <tr><td><b>Claude</b></td><td>Anthropic</td><td rowspan="4" style="vertical-align:middle">Đều là chatbot dựa trên LLM: trò chuyện, viết, phân tích, đọc file. Cách dùng và kỹ năng đặt câu hỏi <b>tương tự nhau</b>.</td></tr>
+    <tr><td>ChatGPT</td><td>OpenAI</td></tr>
+    <tr><td>Gemini</td><td>Google</td></tr>
+    <tr><td>Copilot</td><td>Microsoft</td></tr>
+  </table>
+  <div class="box accent" style="margin-top:24px"><span class="label">Tin vui</span>Những gì bạn học trong khóa này, nhất là cách đặt câu hỏi, đều <b>dùng được cho mọi trợ lý AI</b>.</div>
+  <aside class="notes">Giữ thái độ khách quan. Mỗi sản phẩm có thế mạnh riêng và thay đổi liên tục. Người dùng nên thử và chọn công cụ hợp với mình. Claude thường được khen về khả năng viết tự nhiên, đọc tài liệu dài và suy luận cẩn thận.</aside>
+</section>
+
+<section class="slide" data-module="Module 2 · Làm quen Claude">
+  <h2>Các dòng "model" của Claude</h2>
+  <p>Mỗi <em class="term">model</em> là một "phiên bản bộ não" khác nhau của Claude:</p>
+  <div class="cols c3">
+    <div class="card"><div class="icon">🛵</div><h3>Haiku</h3><p><b>Nhanh và nhẹ</b></p><p class="muted">Như xe máy: luồn lách nhanh, phù hợp việc ngắn, đơn giản</p></div>
+    <div class="card" style="border:2px solid var(--accent)"><div class="icon">🚗</div><h3>Sonnet</h3><p><b>Cân bằng</b>, lựa chọn mặc định tốt</p><p class="muted">Như ô tô: đủ mạnh cho hầu hết công việc hằng ngày</p></div>
+    <div class="card"><div class="icon">🚚</div><h3>Opus</h3><p><b>Mạnh nhất</b></p><p class="muted">Như xe tải: cho việc lớn, phức tạp, cần suy nghĩ sâu</p></div>
+  </div>
+  <p class="small muted" style="margin-top:18px">Mỗi dòng có số phiên bản (ví dụ "Sonnet 5.5"), và số này tăng dần theo thời gian. Người mới cứ dùng model mặc định là được.</p>
+  <aside class="notes">Tên phiên bản thay đổi thường xuyên nên không cần học thuộc. Có thể mở menu chọn model trên claude.ai để học viên thấy danh sách hiện tại. Với gói miễn phí, lựa chọn model có thể bị giới hạn.</aside>
+</section>
+
+<section class="slide" data-module="Module 2 · Làm quen Claude">
+  <h2>Các gói sử dụng</h2>
+  <table class="t">
+    <tr><th style="width:18%">Gói</th><th style="width:30%">Dành cho</th><th>Điểm nổi bật</th></tr>
+    <tr><td><b>Free</b></td><td>Người mới, dùng thử</td><td>Trò chuyện, đọc ảnh và file, dùng trên web, điện thoại, máy tính. Có giới hạn số tin nhắn</td></tr>
+    <tr><td><b>Pro</b></td><td>Người dùng thường xuyên</td><td>Dùng nhiều hơn, thêm model, Projects không giới hạn, Research, trí nhớ giữa các cuộc trò chuyện</td></tr>
+    <tr><td><b>Max</b></td><td>Người dùng rất nhiều</td><td>Mức sử dụng gấp nhiều lần Pro, được ưu tiên khi đông người dùng</td></tr>
+    <tr><td><b>Team / Enterprise</b></td><td>Công ty, tổ chức</td><td>Quản trị tập trung, chia sẻ trong nhóm, bảo mật cho doanh nghiệp</td></tr>
+  </table>
+  <div class="box warn" style="margin-top:18px"><span class="label">Lưu ý</span>Giá và quyền lợi thay đổi theo thời gian. Xem bảng mới nhất tại <b>claude.com/pricing</b>.</div>
+  <aside class="notes">Lời khuyên: bắt đầu với gói Free trong suốt khóa học. Chỉ nâng cấp khi bạn thường xuyên chạm giới hạn tin nhắn hoặc cần tính năng như Projects hay Research. Mở trang pricing trực tiếp để cả lớp xem giá hiện hành.</aside>
+</section>
+
+<section class="slide" data-module="Module 2 · Làm quen Claude">
+  <h2>Dùng Claude ở đâu?</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">🌐</div><h3>Trình duyệt web</h3><p>Vào <b>claude.ai</b> trên Chrome, Edge, Safari…</p><p class="muted">Không cần cài đặt gì</p></div>
+    <div class="card"><div class="icon">📱</div><h3>Điện thoại</h3><p>Ứng dụng <b>Claude</b> trên App Store (iPhone) và Google Play (Android)</p><p class="muted">Có thể nói chuyện bằng giọng nói</p></div>
+    <div class="card"><div class="icon">💻</div><h3>Máy tính</h3><p>Ứng dụng Claude cho <b>Windows</b> và <b>macOS</b></p><p class="muted">Tải tại claude.ai/download</p></div>
+  </div>
+  <div class="box info" style="margin-top:24px">Cùng một tài khoản, lịch sử trò chuyện được <b>đồng bộ</b> trên mọi thiết bị.</div>
+  <aside class="notes">Cảnh báo: chỉ tải ứng dụng chính chủ của Anthropic. Trên kho ứng dụng có nhiều app giả mạo dùng tên "Claude" hoặc "AI chat".</aside>
+</section>
+
+<section class="slide" data-module="Module 2 · Làm quen Claude">
+  <h2>Tạo tài khoản trong 4 bước <span class="tag">Thực hành</span></h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Truy cập</h3><p>Mở <b>claude.ai</b> hoặc tải ứng dụng chính thức</p></div>
+    <div class="step"><div class="n">2</div><h3>Đăng ký</h3><p>Chọn "Continue with Google" hoặc nhập email</p></div>
+    <div class="step"><div class="n">3</div><h3>Xác minh</h3><p>Nhập mã gửi về email hoặc số điện thoại</p></div>
+    <div class="step"><div class="n">4</div><h3>Hoàn tất</h3><p>Điền tên, đồng ý điều khoản, và bắt đầu trò chuyện!</p></div>
+  </div>
+  <div class="exercise" style="margin-top:28px"><span class="label">🟩 Bài tập ngay</span>Tạo tài khoản, rồi gõ tin nhắn đầu tiên: <b>"Chào Claude, hãy giới thiệu ngắn về bạn bằng tiếng Việt."</b></div>
+  <aside class="notes">Dành 10 phút cho bước này. Học viên dưới 18 tuổi cần lưu ý điều khoản về độ tuổi tối thiểu của Anthropic. Giao diện có thể là tiếng Anh, nhưng có thể đổi ngôn ngữ giao diện trong Settings nếu có hỗ trợ, và Claude vẫn trả lời tiếng Việt.</aside>
+</section>
+
+<section class="slide" data-module="Module 2 · Làm quen Claude">
+  <h2>Ôn tập Module 2 <span class="tag">Bấm để xem đáp án</span></h2>
+  <div class="quiz">
+    <div class="q"><div class="qt">Công ty nào tạo ra Claude?</div><div class="qa">Anthropic, một công ty tập trung vào nghiên cứu AI an toàn.</div></div>
+    <div class="q"><div class="qt">Haiku, Sonnet, Opus khác nhau thế nào?</div><div class="qa">Haiku nhanh và nhẹ, Sonnet cân bằng (thường là mặc định), Opus mạnh nhất cho việc phức tạp.</div></div>
+    <div class="q"><div class="qt">Kể 3 nơi có thể dùng Claude.</div><div class="qa">Web tại claude.ai, ứng dụng điện thoại (iOS/Android), ứng dụng máy tính (Windows/macOS).</div></div>
+    <div class="q"><div class="qt">Kỹ năng học ở khóa này có dùng được cho ChatGPT, Gemini không?</div><div class="qa">Có. Cách đặt câu hỏi và nguyên tắc an toàn áp dụng được cho mọi trợ lý AI.</div></div>
+  </div>
+  <aside class="notes">Có thể tổ chức thành trò chơi nhanh theo nhóm.</aside>
+</section>
+
+<!-- ===================== MODULE 3 ===================== -->
+<section class="slide module" data-module="Module 3 · Trò chuyện đầu tiên">
+  <div class="kicker">Module 3</div>
+  <h1>Cuộc trò chuyện đầu tiên</h1>
+  <p style="font-size:26px">Làm chủ giao diện và các thao tác cơ bản</p>
+  <div class="big-num">3</div>
+  <aside class="notes">Mục tiêu: học viên tự tin gửi tin nhắn, hỏi tiếp, sửa câu hỏi, tạo lại câu trả lời, quản lý lịch sử và hiểu khi nào nên mở cuộc trò chuyện mới. Module này nên vừa trình chiếu vừa thao tác trực tiếp trên màn hình.</aside>
+</section>
+
+<section class="slide" data-module="Module 3 · Trò chuyện đầu tiên">
+  <h2>Tham quan giao diện</h2>
+  <div style="display:grid;grid-template-columns:230px 1fr;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;flex:1;background:#fff">
+    <div style="background:var(--panel);padding:18px;font-size:17px;border-right:1px solid var(--line)">
+      <div style="background:var(--accent);color:#fff;border-radius:8px;padding:8px 12px;margin-bottom:14px">① ＋ New chat</div>
+      <div class="muted" style="font-size:14px;margin-bottom:6px">② Lịch sử</div>
+      <div style="padding:4px 0">Viết email xin nghỉ</div><div style="padding:4px 0">Kế hoạch du lịch Đà Lạt</div><div style="padding:4px 0">Giải thích lãi kép</div>
+      <div class="muted" style="font-size:14px;margin-top:14px">③ Projects</div>
+      <div class="muted" style="font-size:14px;margin-top:40px">⑥ Tài khoản / Settings</div>
+    </div>
+    <div style="display:flex;flex-direction:column;padding:22px 28px">
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:26px">Chào buổi sáng, Lan ☀️</div>
+      <div style="border:2px solid var(--accent);border-radius:14px;padding:14px 18px;font-size:19px;color:var(--muted)">
+        ④ Ô nhập tin nhắn: "Bạn cần giúp gì hôm nay?"
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:16px"><span>⑤ ＋ Đính kèm file · Công cụ</span><span>⑦ Chọn model ▾ &nbsp; <b style="color:var(--accent)">↑ Gửi</b></span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Đi qua từng số: ① tạo cuộc trò chuyện mới, ② lịch sử các cuộc trò chuyện cũ, ③ Projects (Module 6), ④ ô nhập tin nhắn, ⑤ đính kèm file và bật công cụ như tìm kiếm web, ⑥ cài đặt tài khoản, ⑦ chọn model. Giao diện thực tế có thể khác chút ít theo phiên bản.</aside>
+</section>
+
+<section class="slide" data-module="Module 3 · Trò chuyện đầu tiên">
+  <h2>Gửi tin nhắn đầu tiên</h2>
+  <div class="cols">
+    <ul>
+      <li>Gõ câu hỏi vào ô nhập, nhấn <b>Enter</b> để gửi</li>
+      <li>Xuống dòng mà không gửi: <b>Shift + Enter</b></li>
+      <li>Viết tự nhiên như nhắn tin cho một người hiểu biết</li>
+      <li>Không cần viết "đúng ngữ pháp" hay dùng từ khóa như Google</li>
+    </ul>
+    <div class="chat">
+      <div class="msg user"><span class="who">Bạn</span>Mình sắp phỏng vấn xin việc nhân viên văn phòng. Gợi ý giúp mình 5 câu hỏi hay gặp và cách trả lời nhé</div>
+      <div class="msg ai"><span class="who">Claude</span>Chúc bạn phỏng vấn thành công! Dưới đây là 5 câu hỏi phổ biến:<br>1. "Hãy giới thiệu về bản thân" — Nên trả lời trong 1–2 phút, tập trung vào…</div>
+    </div>
+  </div>
+  <div class="box info" style="margin-top:16px"><span class="label">Khác Google thế nào?</span>Google: gõ <code>phỏng vấn câu hỏi</code> rồi tự đọc 10 trang web. Claude: kể hoàn cảnh và nhận câu trả lời <b>dành riêng cho bạn</b>.</div>
+  <aside class="notes">Sự khác biệt giữa "tìm kiếm" và "trò chuyện" là bước ngoặt tư duy quan trọng với người mới. Nhiều người theo thói quen gõ từ khóa cụt lủn như trên Google.</aside>
+</section>
+
+<section class="slide" data-module="Module 3 · Trò chuyện đầu tiên">
+  <h2>Hỏi tiếp: Claude nhớ những gì đã nói</h2>
+  <div class="cols wide-left">
+    <div class="chat">
+      <div class="msg user"><span class="who">Bạn</span>Gợi ý món ăn sáng nhanh cho người bận rộn</div>
+      <div class="msg ai"><span class="who">Claude</span>1. Bánh mì trứng ốp la · 2. Yến mạch với chuối · 3. Sữa chua hạt…</div>
+      <div class="msg user"><span class="who">Bạn</span>Món số 2 làm thế nào?</div>
+      <div class="msg user"><span class="who">Bạn</span>Có phiên bản nào ít đường hơn không?</div>
+      <div class="msg user"><span class="who">Bạn</span>Viết lại thành danh sách đi chợ cho 1 tuần</div>
+    </div>
+    <div>
+      <p>Trong <b>cùng một cuộc trò chuyện</b>, Claude nhớ toàn bộ nội dung phía trên.</p>
+      <p>Bạn có thể:</p>
+      <ul class="small"><li>Hỏi sâu hơn một ý</li><li>Yêu cầu sửa, ngắn lại, dài hơn</li><li>Đổi định dạng</li><li>Phản hồi: "chưa đúng ý, thử cách khác"</li></ul>
+    </div>
+  </div>
+  <aside class="notes">Nhấn mạnh: không cần lặp lại toàn bộ bối cảnh mỗi lần. Câu hỏi đầu tiên hiếm khi cho kết quả hoàn hảo, và cuộc trò chuyện là quá trình tinh chỉnh dần.</aside>
+</section>
+
+<section class="slide" data-module="Module 3 · Trò chuyện đầu tiên">
+  <h2>Sửa câu hỏi và tạo lại câu trả lời</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">✏️</div><h3>Sửa tin nhắn</h3><p>Rê chuột vào tin nhắn của bạn → biểu tượng <b>bút chì</b> → sửa → gửi lại.</p><p class="muted">Dùng khi bạn hỏi chưa rõ</p></div>
+    <div class="card"><div class="icon">🔄</div><h3>Thử lại (Retry)</h3><p>Biểu tượng <b>mũi tên vòng</b> dưới câu trả lời để Claude viết một phiên bản khác.</p><p class="muted">Dùng khi muốn thêm lựa chọn</p></div>
+    <div class="card"><div class="icon">📋</div><h3>Sao chép</h3><p>Biểu tượng <b>Copy</b> để dán câu trả lời vào Word, Zalo, email…</p><p class="muted">Giữ nguyên định dạng</p></div>
+  </div>
+  <div class="box ok" style="margin-top:22px"><span class="label">Mẹo</span>Dùng 👍 / 👎 để gửi phản hồi cho Anthropic về chất lượng câu trả lời.</div>
+  <aside class="notes">Thao tác trực tiếp từng nút cho lớp xem. Khi sửa một tin nhắn cũ, mọi thứ phía sau sẽ được tạo lại. Đây là cách tốt để "quay lại" mà không làm rối cuộc trò chuyện.</aside>
+</section>
+
+<section class="slide" data-module="Module 3 · Trò chuyện đầu tiên">
+  <h2>Quản lý lịch sử trò chuyện</h2>
+  <div class="cols">
+    <ul>
+      <li>Mọi cuộc trò chuyện được lưu ở <b>thanh bên trái</b></li>
+      <li>Claude tự đặt tên, bạn có thể <b>đổi tên</b> cho dễ tìm</li>
+      <li><b>Gắn sao</b> các cuộc trò chuyện quan trọng</li>
+      <li><b>Tìm kiếm</b> theo từ khóa</li>
+      <li><b>Xóa</b> những gì không cần nữa</li>
+    </ul>
+    <div class="box info" style="align-self:center"><span class="label">Thói quen tốt</span>Đặt tên theo dạng<br><b>[Chủ đề] – [Việc cần làm]</b><br>ví dụ: "Công việc – Báo cáo tháng 11"</div>
+  </div>
+  <aside class="notes">Hướng dẫn học viên thao tác trên menu "…" cạnh mỗi cuộc trò chuyện. Nhắc rằng trên điện thoại, lịch sử nằm trong menu ba gạch.</aside>
+</section>
+
+<section class="slide" data-module="Module 3 · Trò chuyện đầu tiên">
+  <h2>Khi nào mở cuộc trò chuyện mới?</h2>
+  <div class="cols">
+    <div class="box ok"><span class="label">✅ Mở mới khi</span><ul><li>Chuyển sang <b>chủ đề khác hẳn</b></li><li>Cuộc trò chuyện đã <b>quá dài</b></li><li>Claude bắt đầu "lẫn lộn" thông tin cũ</li></ul></div>
+    <div class="box info"><span class="label">↪️ Tiếp tục khi</span><ul><li>Vẫn đang làm <b>cùng một việc</b></li><li>Cần Claude nhớ các chi tiết đã nói</li><li>Đang chỉnh sửa dần một sản phẩm</li></ul></div>
+  </div>
+  <div class="box accent" style="margin-top:20px"><span class="label">Vì sao?</span>Claude chỉ đọc được một lượng chữ nhất định trong mỗi cuộc trò chuyện (gọi là <em class="term">cửa sổ ngữ cảnh</em>). Trò chuyện quá dài vừa tốn lượt dùng, vừa dễ làm Claude bỏ sót chi tiết.</div>
+  <aside class="notes">Ví von: cửa sổ ngữ cảnh giống mặt bàn làm việc. Bàn rộng nhưng có giới hạn, và càng chất nhiều giấy tờ thì càng khó tìm thứ cần thiết. Gói Free có giới hạn tin nhắn, nên cuộc trò chuyện dài sẽ làm hết lượt nhanh hơn.</aside>
+</section>
+
+<section class="slide" data-module="Module 3 · Trò chuyện đầu tiên">
+  <h2>Bài tập Module 3 <span class="tag">15 phút</span></h2>
+  <div class="exercise">
+    <span class="label">🟩 Thực hành</span>
+    <ol>
+      <li>Mở cuộc trò chuyện mới, hỏi: <b>"Gợi ý 5 cuốn sách hay cho người mới tập đọc sách"</b></li>
+      <li>Hỏi tiếp về một cuốn: "Tóm tắt cuốn thứ 3 trong 5 câu"</li>
+      <li>Bấm <b>Retry</b> để xem phiên bản khác</li>
+      <li><b>Sửa</b> câu hỏi đầu: thêm "về chủ đề phát triển bản thân"</li>
+      <li><b>Đổi tên</b> cuộc trò chuyện thành "Sách – Danh sách đọc"</li>
+    </ol>
+  </div>
+  <aside class="notes">Đi quanh lớp hỗ trợ. Học viên nào xong sớm có thể thử cùng thao tác trên điện thoại.</aside>
+</section>
+
+<section class="slide" data-module="Module 3 · Trò chuyện đầu tiên">
+  <h2>Tóm tắt Module 3</h2>
+  <div class="cols c3">
+    <div class="card"><h3>Trò chuyện</h3><p>Viết tự nhiên, kể hoàn cảnh, không cần từ khóa</p></div>
+    <div class="card"><h3>Tinh chỉnh</h3><p>Hỏi tiếp, sửa tin nhắn, thử lại, sao chép</p></div>
+    <div class="card"><h3>Tổ chức</h3><p>Đặt tên, gắn sao, mở cuộc trò chuyện mới khi đổi chủ đề</p></div>
+  </div>
+  <div class="box warn" style="margin-top:26px">Câu trả lời tốt phụ thuộc rất nhiều vào <b>câu hỏi của bạn</b>. Đó là chủ đề của Module 4!</div>
+  <aside class="notes">Chuyển tiếp sang module quan trọng nhất của khóa học.</aside>
+</section>
+
+<!-- ===================== MODULE 4 ===================== -->
+<section class="slide module" data-module="Module 4 · Đặt câu hỏi hay">
+  <div class="kicker">Module 4</div>
+  <h1>Nghệ thuật đặt câu hỏi</h1>
+  <p style="font-size:26px">Viết <b>prompt</b> tốt, kỹ năng quan trọng nhất khi dùng AI</p>
+  <div class="big-num">4</div>
+  <aside class="notes">Đây là module trọng tâm. Nếu thời gian hạn chế, ưu tiên công thức 5 thành phần và các ví dụ trước/sau. Có thể chia thành 2 buổi.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Prompt là gì?</h2>
+  <div class="box accent" style="font-size:28px"><em class="term">Prompt</em> (câu lệnh) là <b>tất cả những gì bạn gửi cho AI</b>: câu hỏi, yêu cầu, thông tin bối cảnh, ví dụ, file đính kèm…</div>
+  <div class="center">
+    <p style="font-size:34px">Câu hỏi <b>mơ hồ</b> → câu trả lời <b>chung chung</b></p>
+    <p style="font-size:34px">Câu hỏi <b>cụ thể</b> → câu trả lời <b style="color:var(--accent)">đúng ý</b></p>
+  </div>
+  <aside class="notes">Nguyên tắc "rác vào, rác ra" (garbage in, garbage out). AI không đọc được suy nghĩ của bạn, nó chỉ biết những gì bạn viết ra.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Hãy coi Claude là một nhân viên mới rất giỏi</h2>
+  <div class="cols">
+    <div>
+      <p>Một người mới vào làm, <b>thông minh nhưng chưa biết gì</b> về bạn, công ty hay dự án.</p>
+      <p>Nếu bạn chỉ nói <i>"Viết cái báo cáo đi"</i>, họ sẽ hỏi:</p>
+      <ul class="small"><li>Báo cáo về cái gì? Gửi cho ai?</li><li>Dài bao nhiêu? Trang trọng hay thân mật?</li><li>Có mẫu nào trước đây không?</li></ul>
+    </div>
+    <div class="box info" style="align-self:center"><span class="label">Quy tắc vàng</span>Nếu đưa prompt của bạn cho <b>một đồng nghiệp</b> mà họ phải hỏi lại nhiều câu, nghĩa là prompt <b>chưa đủ rõ</b>.</div>
+  </div>
+  <aside class="notes">Đây là hình ảnh dễ nhớ nhất của cả module. Mỗi lần viết prompt, hãy tự hỏi: "Người mới có hiểu mình cần gì không?"</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Công thức 5 thành phần</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Vai trò</h3><p>Claude đóng vai ai?</p><p class="muted" style="margin-top:8px">"Bạn là giáo viên tiếng Anh…"</p></div>
+    <div class="step"><div class="n">2</div><h3>Bối cảnh</h3><p>Hoàn cảnh, đối tượng, mục đích</p><p class="muted" style="margin-top:8px">"Học sinh lớp 8, sắp thi học kỳ…"</p></div>
+    <div class="step"><div class="n">3</div><h3>Nhiệm vụ</h3><p>Cụ thể cần làm gì</p><p class="muted" style="margin-top:8px">"Soạn 10 câu trắc nghiệm…"</p></div>
+    <div class="step"><div class="n">4</div><h3>Định dạng</h3><p>Trình bày ra sao, dài bao nhiêu</p><p class="muted" style="margin-top:8px">"Dạng bảng, có đáp án…"</p></div>
+    <div class="step"><div class="n">5</div><h3>Ví dụ</h3><p>Mẫu bạn muốn (nếu có)</p><p class="muted" style="margin-top:8px">"Giống câu mẫu sau: …"</p></div>
+  </div>
+  <div class="box ok" style="margin-top:24px">Không phải lúc nào cũng cần đủ 5. Nhưng càng nhiều thành phần, kết quả càng sát ý bạn. Thành phần <b>quan trọng nhất là Bối cảnh</b>.</div>
+  <aside class="notes">Gợi ý cách nhớ: "Ai – Hoàn cảnh – Làm gì – Trình bày – Mẫu". Bối cảnh quan trọng nhất vì đó là thứ AI không thể tự đoán.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Trước và sau: Viết email</h2>
+  <div class="cols">
+    <div class="box bad"><span class="label">❌ Prompt mơ hồ</span><p class="prompt">Viết email xin nghỉ phép.</p><p class="small muted" style="margin-top:12px">→ Email chung chung, phải sửa nhiều</p></div>
+    <div class="box ok"><span class="label">✅ Prompt rõ ràng</span><p class="prompt">Viết email gửi chị Hoa, trưởng phòng,
+xin nghỉ phép thứ Năm và thứ Sáu tuần sau
+(12–13/12) để về quê dự đám cưới em trai.
+Công việc dở dang đã bàn giao cho anh Minh.
+Giọng lịch sự nhưng không quá trang trọng,
+dưới 120 chữ.</p></div>
+  </div>
+  <aside class="notes">Chỉ ra từng thành phần trong prompt tốt: người nhận (bối cảnh), lý do, ngày cụ thể, bàn giao công việc, giọng văn và độ dài (định dạng). Demo cả hai prompt trên Claude để so sánh.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Trước và sau: Học tập</h2>
+  <div class="cols">
+    <div class="box bad"><span class="label">❌ Prompt mơ hồ</span><p class="prompt">Lãi kép là gì?</p><p class="small muted" style="margin-top:12px">→ Định nghĩa sách giáo khoa, khó hiểu</p></div>
+    <div class="box ok"><span class="label">✅ Prompt rõ ràng</span><p class="prompt">Mình 25 tuổi, mới đi làm, không rành tài chính.
+Giải thích "lãi kép" bằng ví dụ gửi tiết kiệm
+5 triệu/tháng trong 10 năm.
+So sánh với lãi đơn.
+Dùng từ ngữ đơn giản, không công thức phức tạp,
+kết thúc bằng 3 bài học rút ra.</p></div>
+  </div>
+  <aside class="notes">Nói rõ trình độ của mình ("không rành", "giải thích như cho học sinh lớp 6") là một mẹo cực kỳ hiệu quả để có câu trả lời dễ hiểu. Lưu ý: số liệu tính toán vẫn nên kiểm tra lại.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Trước và sau: Lên kế hoạch</h2>
+  <div class="cols">
+    <div class="box bad"><span class="label">❌ Prompt mơ hồ</span><p class="prompt">Lên lịch trình du lịch Đà Nẵng.</p><p class="small muted" style="margin-top:12px">→ Lịch trình "du lịch mẫu", không hợp với bạn</p></div>
+    <div class="box ok"><span class="label">✅ Prompt rõ ràng</span><p class="prompt">Lên lịch trình Đà Nẵng 3 ngày 2 đêm cho
+gia đình 4 người (2 bé 5 và 8 tuổi), tháng 6.
+Ngân sách khoảng 15 triệu, không thuê xe tự lái.
+Ưu tiên biển, ăn hải sản, ít di chuyển xa.
+Trình bày dạng bảng: buổi – hoạt động – chi phí ước tính.</p></div>
+  </div>
+  <aside class="notes">Hỏi lớp: trong prompt tốt có những thành phần nào? (Bối cảnh: gia đình, trẻ nhỏ, tháng 6, ngân sách. Nhiệm vụ: lịch trình 3N2Đ. Định dạng: bảng.) Nhắc rằng giá cả và giờ mở cửa cần kiểm tra lại vì AI có thể không cập nhật.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Yêu cầu định dạng câu trả lời</h2>
+  <div class="cols">
+    <div>
+      <p>Bạn có thể chỉ định <b>hình thức</b> câu trả lời:</p>
+      <div class="pills">
+        <span class="pill">📊 "Trình bày <b>dạng bảng</b>"</span>
+        <span class="pill">• "Dùng <b>gạch đầu dòng</b>"</span>
+        <span class="pill">📏 "<b>Dưới 100 chữ</b>"</span>
+        <span class="pill">🔢 "Đúng <b>5 ý</b>"</span>
+        <span class="pill">🎭 "Giọng <b>hài hước</b>"</span>
+        <span class="pill">👔 "Giọng <b>trang trọng</b>"</span>
+        <span class="pill">🧒 "Cho <b>trẻ 10 tuổi</b> hiểu"</span>
+        <span class="pill">🇬🇧 "Trả lời bằng <b>tiếng Anh</b>"</span>
+      </div>
+    </div>
+    <div class="chat">
+      <div class="msg user"><span class="who">Bạn</span>So sánh iPhone và Samsung tầm trung cho người lớn tuổi. Trình bày dạng bảng với 4 tiêu chí: dễ dùng, giá, pin, chữ to.</div>
+      <div class="msg ai"><span class="who">Claude</span>| Tiêu chí | iPhone | Samsung |<br>|---|---|---|<br>| Dễ dùng | … | … |</div>
+    </div>
+  </div>
+  <aside class="notes">Định dạng bảng đặc biệt hữu ích khi so sánh. Bảng của Claude có thể sao chép thẳng vào Word hoặc Google Sheets.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Ba kỹ thuật nâng cao dễ dùng</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">📝</div><h3>Cho ví dụ mẫu</h3><p>"Viết 5 caption bán hàng, theo phong cách câu mẫu này: <i>'Sáng nay trời se lạnh, một ly cacao nóng là đủ ấm lòng ☕'</i>"</p></div>
+    <div class="card"><div class="icon">🧩</div><h3>Chia nhỏ việc lớn</h3><p>Thay vì "viết cả cuốn sổ tay nhân viên", hãy làm <b>từng bước</b>: dàn ý → từng chương → chỉnh sửa.</p></div>
+    <div class="card"><div class="icon">🙋</div><h3>Để Claude hỏi bạn</h3><p>"Trước khi bắt đầu, <b>hãy hỏi tôi những câu cần thiết</b> để làm tốt việc này."</p></div>
+  </div>
+  <aside class="notes">Kỹ thuật thứ ba là "bí kíp" cho người mới: khi không biết phải cung cấp thông tin gì, hãy để Claude phỏng vấn mình. Demo trực tiếp: "Tôi muốn viết CV. Hãy hỏi tôi những câu cần thiết trước."</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Tinh chỉnh: cuộc trò chuyện, không phải một câu lệnh</h2>
+  <div class="steps" style="margin-bottom:24px">
+    <div class="step"><div class="n">1</div><h3>Hỏi</h3><p>Gửi prompt đầu tiên</p></div>
+    <div class="step"><div class="n">2</div><h3>Đánh giá</h3><p>Đúng ý chưa? Thiếu gì? Thừa gì?</p></div>
+    <div class="step"><div class="n">3</div><h3>Phản hồi cụ thể</h3><p>Nói rõ cần thay đổi điều gì</p></div>
+    <div class="step"><div class="n">4</div><h3>Lặp lại</h3><p>Đến khi hài lòng</p></div>
+  </div>
+  <div class="cols">
+    <div class="box bad"><span class="label">❌ Phản hồi mơ hồ</span>"Chưa hay, viết lại đi."</div>
+    <div class="box ok"><span class="label">✅ Phản hồi cụ thể</span>"Đoạn mở đầu dài quá, rút còn 2 câu. Bỏ ý số 3. Giọng thân thiện hơn một chút."</div>
+  </div>
+  <aside class="notes">Người dùng giỏi hiếm khi có kết quả hoàn hảo ngay lần đầu. Họ giỏi ở khâu phản hồi. Khen những gì tốt cũng giúp Claude giữ đúng hướng.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>10 mẫu prompt dùng ngay</h2>
+  <table class="t" style="font-size:19px">
+    <tr><td>1. "Giải thích <b>[khái niệm]</b> như cho người hoàn toàn mới, kèm 1 ví dụ đời thường."</td><td>6. "Đóng vai <b>[nhà tuyển dụng]</b>, phỏng vấn thử tôi từng câu một."</td></tr>
+    <tr><td>2. "Tóm tắt văn bản sau thành 5 ý chính: <b>[dán văn bản]</b>"</td><td>7. "So sánh <b>[A]</b> và <b>[B]</b> theo dạng bảng, kèm khuyến nghị."</td></tr>
+    <tr><td>3. "Sửa lỗi chính tả, ngữ pháp, giữ nguyên ý: <b>[văn bản]</b>"</td><td>8. "Gợi ý 10 ý tưởng <b>[chủ đề]</b>, đánh dấu 3 ý khả thi nhất."</td></tr>
+    <tr><td>4. "Viết lại đoạn này cho <b>[trang trọng / ngắn gọn / thân thiện]</b> hơn."</td><td>9. "Lập kế hoạch <b>[mục tiêu]</b> trong <b>[thời gian]</b>, chia theo tuần."</td></tr>
+    <tr><td>5. "Dịch sang <b>[ngôn ngữ]</b>, giữ giọng văn tự nhiên như người bản xứ."</td><td>10. "Tôi muốn <b>[mục tiêu]</b>. Hãy hỏi tôi những câu cần thiết trước khi bắt đầu."</td></tr>
+  </table>
+  <aside class="notes">Khuyên học viên chụp lại slide này hoặc lưu vào sổ tay prompt. Phần trong ngoặc vuông là chỗ cần thay bằng nội dung của mình.</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Bài tập Module 4 <span class="tag">20 phút</span></h2>
+  <div class="exercise">
+    <span class="label">🟩 Nâng cấp prompt</span>
+    <p>Viết lại 3 prompt "tệ" sau theo công thức 5 thành phần, gửi cho Claude và so sánh kết quả với bản gốc:</p>
+    <ol>
+      <li><b>"Viết bài đăng Facebook bán hàng."</b></li>
+      <li><b>"Làm sao để ngủ ngon?"</b></li>
+      <li><b>"Lập kế hoạch học tiếng Anh."</b></li>
+    </ol>
+  </div>
+  <div class="box info" style="margin-top:20px"><span class="label">Thảo luận nhóm</span>Mỗi nhóm chia sẻ prompt tốt nhất. Cả lớp chỉ ra 5 thành phần trong đó.</div>
+  <aside class="notes">Chia nhóm 3–4 người. Mỗi nhóm có thể nhận một prompt khác nhau. Tiêu chí chấm: có bối cảnh cá nhân không? Có định dạng cụ thể không?</aside>
+</section>
+
+<section class="slide" data-module="Module 4 · Đặt câu hỏi hay">
+  <h2>Ôn tập Module 4 <span class="tag">Bấm để xem đáp án</span></h2>
+  <div class="quiz">
+    <div class="q"><div class="qt">5 thành phần của một prompt tốt là gì?</div><div class="qa">Vai trò – Bối cảnh – Nhiệm vụ – Định dạng – Ví dụ.</div></div>
+    <div class="q"><div class="qt">Thành phần nào quan trọng nhất và vì sao?</div><div class="qa">Bối cảnh, vì đó là thông tin AI không thể tự đoán (bạn là ai, cho ai, mục đích gì).</div></div>
+    <div class="q"><div class="qt">Khi không biết cần cung cấp thông tin gì, bạn nên làm gì?</div><div class="qa">Nhờ Claude hỏi lại: "Hãy hỏi tôi những câu cần thiết trước khi bắt đầu."</div></div>
+    <div class="q"><div class="qt">Sửa câu này thành phản hồi tốt: "Chưa hay, viết lại."</div><div class="qa">Chỉ rõ điều cần đổi, ví dụ: "Ngắn lại còn một nửa, bỏ phần giới thiệu, thêm một ví dụ thực tế."</div></div>
+  </div>
+  <aside class="notes">Tổng kết module: prompt tốt = bối cảnh rõ + yêu cầu cụ thể + tinh chỉnh qua trò chuyện.</aside>
+</section>
+
+<!-- ===================== MODULE 5 ===================== -->
+<section class="slide module" data-module="Module 5 · Ứng dụng thực tế">
+  <div class="kicker">Module 5</div>
+  <h1>Ứng dụng thực tế</h1>
+  <p style="font-size:26px">Claude trong viết lách, học tập, công việc và đời sống</p>
+  <div class="big-num">5</div>
+  <aside class="notes">Mỗi slide là một nhóm ứng dụng với prompt mẫu. Giảng viên chọn demo 2–3 ví dụ phù hợp với đối tượng lớp (sinh viên, nhân viên văn phòng, chủ shop, phụ huynh…).</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>✍️ Viết và biên tập</h2>
+  <div class="cols">
+    <ul>
+      <li>Email công việc, thư xin việc, thư cảm ơn</li>
+      <li>Bài đăng mạng xã hội, mô tả sản phẩm</li>
+      <li>Sửa lỗi chính tả, làm câu văn mượt hơn</li>
+      <li>Đổi giọng văn: trang trọng ↔ thân thiện</li>
+      <li>Rút gọn bài dài, mở rộng ý ngắn</li>
+    </ul>
+    <div class="box accent" style="align-self:center"><span class="label">Prompt mẫu</span><p class="prompt">Mình bán bánh handmade online.
+Viết 3 phiên bản caption Facebook
+cho bánh bông lan trứng muối,
+khách hàng là dân văn phòng 25–35 tuổi,
+giọng vui vẻ, có emoji, dưới 60 chữ,
+kết thúc bằng lời kêu gọi đặt hàng.</p></div>
+  </div>
+  <aside class="notes">Nhấn mạnh: Claude viết bản nháp, bạn biên tập và thêm "chất riêng". Đừng đăng nguyên văn mà không đọc lại.</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>📄 Tóm tắt và đọc hiểu tài liệu</h2>
+  <div class="cols">
+    <div>
+      <p>Dán văn bản hoặc <b>tải file lên</b> (PDF, Word…), rồi yêu cầu:</p>
+      <ul class="small">
+        <li>"Tóm tắt thành 5 ý chính"</li>
+        <li>"Những điểm nào ảnh hưởng đến <b>người thuê nhà</b> như tôi?"</li>
+        <li>"Liệt kê các mốc thời gian và số tiền trong tài liệu"</li>
+        <li>"Giải thích đoạn này bằng ngôn ngữ đơn giản"</li>
+        <li>"Tài liệu có điểm nào mâu thuẫn hoặc thiếu rõ ràng?"</li>
+      </ul>
+    </div>
+    <div class="box warn" style="align-self:center"><span class="label">Lưu ý</span>Với hợp đồng, giấy tờ pháp lý, y tế: dùng Claude để <b>hiểu sơ bộ</b>, sau đó vẫn cần hỏi chuyên gia trước khi quyết định.</div>
+  </div>
+  <aside class="notes">Claude đọc được tài liệu rất dài. Đây là thế mạnh nổi bật. Demo: tải một PDF dài (ví dụ báo cáo công khai) và hỏi các câu cụ thể. Nhắc lại: không tải tài liệu chứa thông tin mật (Module 7).</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>🌏 Dịch thuật và học ngoại ngữ</h2>
+  <div class="cols">
+    <div class="card"><h3>Dịch thông minh</h3><ul class="small"><li>Dịch giữ ngữ cảnh, giọng văn</li><li>Giải thích thành ngữ, cách nói tự nhiên</li><li>"Người bản xứ sẽ nói câu này thế nào?"</li></ul></div>
+    <div class="card"><h3>Gia sư ngoại ngữ 24/7</h3><ul class="small"><li>Luyện hội thoại theo tình huống</li><li>Sửa bài viết, giải thích lỗi sai</li><li>Tạo bài tập từ vựng theo chủ đề</li></ul></div>
+  </div>
+  <div class="box accent" style="margin-top:20px"><span class="label">Prompt mẫu</span><p class="prompt">Đóng vai nhân viên khách sạn ở London. Mình là khách check-in.
+Nói chuyện bằng tiếng Anh đơn giản (trình độ A2).
+Sau mỗi câu của mình, sửa lỗi sai bằng tiếng Việt rồi mới trả lời tiếp.</p></div>
+  <aside class="notes">Gợi ý kết hợp với chế độ giọng nói trên app điện thoại (Module 6) để luyện nói.</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>🎓 Học tập: gia sư kiên nhẫn</h2>
+  <div class="cols">
+    <ul>
+      <li>Giải thích khái niệm khó theo <b>nhiều cách</b></li>
+      <li>Tạo câu hỏi ôn tập, flashcard</li>
+      <li>Kiểm tra bài làm và chỉ ra chỗ sai</li>
+      <li>Lập lịch ôn thi</li>
+      <li>Hướng dẫn <b>từng bước</b>, không đưa đáp án ngay</li>
+    </ul>
+    <div class="chat">
+      <div class="msg user"><span class="who">Bạn</span>Mình đang học về quang hợp. Đừng giải thích ngay, hãy hỏi mình từng câu để kiểm tra xem mình hiểu đến đâu.</div>
+      <div class="msg ai"><span class="who">Claude</span>Hay quá! Bắt đầu nhé: Theo bạn, cây cần những "nguyên liệu" gì để quang hợp?</div>
+    </div>
+  </div>
+  <aside class="notes">Với học sinh, sinh viên: dùng AI để HIỂU bài, không phải để chép bài. Kỹ thuật "hỏi tôi từng câu" giúp chủ động học thay vì đọc thụ động. Phụ huynh có thể dùng cách này để kèm con học.</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>💼 Công việc văn phòng</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">🗒️</div><h3>Biên bản họp</h3><p>Dán ghi chú lộn xộn → biên bản gọn gàng với quyết định, người phụ trách, hạn chót</p></div>
+    <div class="card"><div class="icon">📑</div><h3>Báo cáo & đề xuất</h3><p>Lập dàn ý, viết nháp, góp ý cấu trúc</p></div>
+    <div class="card"><div class="icon">🎤</div><h3>Thuyết trình</h3><p>Dàn ý slide, kịch bản nói, câu hỏi phản biện có thể gặp</p></div>
+    <div class="card"><div class="icon">📅</div><h3>Kế hoạch</h3><p>Chia nhỏ dự án, ưu tiên việc cần làm</p></div>
+    <div class="card"><div class="icon">💬</div><h3>Giao tiếp khó</h3><p>Soạn tin nhắn từ chối, góp ý, xin lỗi khéo léo</p></div>
+    <div class="card"><div class="icon">📋</div><h3>Biểu mẫu</h3><p>Checklist, quy trình, mô tả công việc</p></div>
+  </div>
+  <aside class="notes">Demo biên bản họp: dán một đoạn ghi chú viết tắt, sai chính tả, rồi yêu cầu "Viết thành biên bản họp gồm: thành phần, nội dung chính, quyết định, việc cần làm (ai – làm gì – hạn)".</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>📊 Phân tích số liệu đơn giản</h2>
+  <div class="cols">
+    <div>
+      <p>Tải lên file <b>Excel / CSV</b> hoặc dán bảng số liệu, rồi hỏi:</p>
+      <ul class="small">
+        <li>"Tháng nào doanh thu cao nhất? Vì sao có thể như vậy?"</li>
+        <li>"Vẽ biểu đồ cột doanh thu theo tháng"</li>
+        <li>"Nhóm chi tiêu nào chiếm nhiều nhất?"</li>
+        <li>"Viết công thức Excel để tính tổng theo từng sản phẩm"</li>
+      </ul>
+    </div>
+    <div class="box warn" style="align-self:center"><span class="label">Kiểm tra lại</span>Với con số quan trọng (lương, thuế, báo cáo tài chính), luôn <b>đối chiếu lại</b> bằng Excel hoặc máy tính.</div>
+  </div>
+  <aside class="notes">Claude có thể chạy phép tính và vẽ biểu đồ từ file được tải lên. Tuy nhiên, người mới nên coi đây là bước khám phá nhanh, không phải số liệu chính thức.</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>💡 Sáng tạo và lên ý tưởng</h2>
+  <div class="cols">
+    <div class="pills" style="align-content:flex-start">
+      <span class="pill">Tên cửa hàng, slogan</span><span class="pill">Ý tưởng quà tặng</span>
+      <span class="pill">Trò chơi team building</span><span class="pill">Kịch bản video ngắn</span>
+      <span class="pill">Truyện kể cho bé trước giờ ngủ</span><span class="pill">Lời chúc đám cưới, sinh nhật</span>
+      <span class="pill">Chủ đề bài viết blog</span><span class="pill">Ý tưởng kinh doanh nhỏ</span>
+    </div>
+    <div class="box accent"><span class="label">Mẹo: phản biện ý tưởng</span><p>Sau khi có ý tưởng, hỏi tiếp:</p><p class="prompt">Hãy đóng vai người phản biện khó tính.
+Chỉ ra 3 điểm yếu lớn nhất
+của ý tưởng này và cách khắc phục.</p></div>
+  </div>
+  <aside class="notes">AI rất giỏi tạo ra nhiều phương án. Người dùng đóng vai trò chọn lọc. Kỹ thuật "phản biện" giúp tránh việc AI chỉ đồng tình với bạn.</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>🏠 Đời sống hằng ngày</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">🍲</div><h3>Ăn uống</h3><p>"Tủ lạnh còn trứng, cà chua, đậu phụ. Gợi ý 3 món cho bữa tối 20 phút."</p></div>
+    <div class="card"><div class="icon">💰</div><h3>Chi tiêu</h3><p>"Thu nhập 12 triệu, giúp mình lập ngân sách theo quy tắc 50/30/20."</p></div>
+    <div class="card"><div class="icon">✈️</div><h3>Du lịch</h3><p>"Checklist đồ cần mang cho chuyến đi Sa Pa tháng 1 với trẻ nhỏ."</p></div>
+    <div class="card"><div class="icon">🏃</div><h3>Thói quen</h3><p>"Kế hoạch tập thể dục tại nhà 15 phút/ngày cho người mới."</p></div>
+    <div class="card"><div class="icon">🛠️</div><h3>Sửa chữa</h3><p>Chụp ảnh thiết bị lỗi: "Máy giặt báo lỗi này nghĩa là gì?"</p></div>
+    <div class="card"><div class="icon">👨‍👩‍👧</div><h3>Gia đình</h3><p>"Cách nói chuyện với con tuổi teen khi con nghiện điện thoại."</p></div>
+  </div>
+  <aside class="notes">Với sức khỏe: Claude cung cấp thông tin tham khảo, không chẩn đoán bệnh. Với triệu chứng nghiêm trọng, phải đi khám bác sĩ.</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>Bài tập Module 5 <span class="tag">25 phút</span></h2>
+  <div class="exercise">
+    <span class="label">🟩 Giải quyết một việc thật của bạn</span>
+    <ol>
+      <li>Chọn <b>một việc thật</b> bạn cần làm trong tuần này (công việc, học tập, gia đình)</li>
+      <li>Viết prompt đầy đủ theo công thức 5 thành phần</li>
+      <li>Tinh chỉnh ít nhất <b>3 lượt</b> phản hồi</li>
+      <li>Đánh giá: Claude tiết kiệm cho bạn bao nhiêu thời gian? Phần nào bạn phải tự sửa?</li>
+    </ol>
+  </div>
+  <div class="cols c3" style="margin-top:18px">
+    <div class="box info small">🎓 Sinh viên: dàn ý tiểu luận</div>
+    <div class="box info small">💼 Văn phòng: email khó viết</div>
+    <div class="box info small">🛍️ Kinh doanh: mô tả sản phẩm</div>
+  </div>
+  <aside class="notes">Mời 2–3 học viên chia sẻ màn hình hoặc kể lại kết quả. Quan trọng nhất là phần đánh giá: học viên tự nhận ra giá trị và giới hạn của AI.</aside>
+</section>
+
+<section class="slide" data-module="Module 5 · Ứng dụng thực tế">
+  <h2>Tóm tắt Module 5</h2>
+  <div class="center" style="align-items:stretch;text-align:left">
+    <div class="box accent">Claude hỗ trợ <b>mọi việc liên quan đến chữ và suy nghĩ</b>: viết, đọc, học, lên kế hoạch, sáng tạo</div>
+    <div class="box accent">Công thức chung: <b>kể bối cảnh → yêu cầu cụ thể → tinh chỉnh</b></div>
+    <div class="box accent">Claude làm <b>bản nháp 80%</b>, bạn hoàn thiện <b>20%</b> cuối bằng hiểu biết của mình</div>
+    <div class="box warn">Pháp lý, y tế, tài chính quan trọng → <b>tham khảo</b>, rồi hỏi chuyên gia</div>
+  </div>
+  <aside class="notes">Chuyển tiếp: "Ngoài trò chuyện, Claude còn nhiều tính năng mạnh hơn nữa."</aside>
+</section>
+
+<!-- ===================== MODULE 6 ===================== -->
+<section class="slide module" data-module="Module 6 · Tính năng nâng cao">
+  <div class="kicker">Module 6</div>
+  <h1>Tính năng nâng cao</h1>
+  <p style="font-size:26px">File, Artifacts, Projects, tìm kiếm web, kết nối, trí nhớ, giọng nói</p>
+  <div class="big-num">6</div>
+  <aside class="notes">Một số tính năng chỉ có ở gói trả phí hoặc đang được triển khai dần. Giảng viên nên kiểm tra trước trên tài khoản demo và nói rõ tính năng nào cần gói nào. Tên và vị trí nút có thể thay đổi theo phiên bản.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>📎 Tải file và hình ảnh lên</h2>
+  <div class="cols">
+    <div>
+      <p>Bấm <b>＋</b> trong ô nhập hoặc <b>kéo thả</b> file vào cửa sổ chat.</p>
+      <ul class="small">
+        <li><b>Tài liệu:</b> PDF, Word, văn bản</li>
+        <li><b>Bảng tính:</b> Excel, CSV</li>
+        <li><b>Hình ảnh:</b> ảnh chụp màn hình, ảnh tài liệu, biểu đồ, hóa đơn</li>
+      </ul>
+      <p class="small">Có thể đính kèm nhiều file cùng lúc và hỏi về chúng.</p>
+    </div>
+    <div class="cols" style="grid-template-columns:1fr;gap:12px">
+      <div class="card"><p>📸 Chụp thực đơn tiếng Nhật → "Dịch và gợi ý món cho người không ăn cay"</p></div>
+      <div class="card"><p>📄 Tải CV + mô tả công việc → "CV của tôi còn thiếu gì cho vị trí này?"</p></div>
+      <div class="card"><p>🖼️ Ảnh chụp màn hình lỗi → "Lỗi này là gì, sửa thế nào?"</p></div>
+    </div>
+  </div>
+  <aside class="notes">Demo bằng điện thoại: chụp ảnh một tờ hướng dẫn sử dụng và hỏi Claude. Đây là khoảnh khắc "wow" với nhiều người mới.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>🧾 Artifacts: Claude tạo ra sản phẩm hoàn chỉnh</h2>
+  <div class="cols wide-left">
+    <div>
+      <p>Khi bạn cần một <b>sản phẩm</b> chứ không chỉ một câu trả lời, Claude mở một <em class="term">Artifact</em> bên cạnh cuộc trò chuyện.</p>
+      <ul class="small">
+        <li>Tài liệu, báo cáo, hợp đồng mẫu</li>
+        <li>Bảng tính, slide thuyết trình</li>
+        <li>Sơ đồ, biểu đồ, infographic</li>
+        <li>Trang web nhỏ, trò chơi, công cụ tính toán</li>
+      </ul>
+      <p class="small">Bạn có thể <b>xem, chỉnh sửa, tải về và chia sẻ</b> bằng đường link.</p>
+    </div>
+    <div class="box accent" style="align-self:center"><span class="label">Thử ngay</span><p class="prompt">Tạo cho mình một công cụ
+tính tiền điện hằng tháng:
+nhập số kWh, ra số tiền
+theo bậc thang.</p></div>
+  </div>
+  <aside class="notes">Giải thích Artifact bằng hình ảnh: cuộc trò chuyện là "cuộc họp", còn Artifact là "tài liệu được tạo ra sau cuộc họp". Có thể tiếp tục yêu cầu sửa Artifact qua trò chuyện. Nhắc kiểm tra lại số liệu như biểu giá điện hiện hành.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>📁 Projects: không gian làm việc riêng</h2>
+  <div class="cols">
+    <div>
+      <p>Một <em class="term">Project</em> là "thư mục" gom các cuộc trò chuyện cùng chủ đề, kèm theo:</p>
+      <ul class="small">
+        <li><b>Tài liệu tham khảo:</b> Claude đọc trong mọi cuộc trò chuyện của Project</li>
+        <li><b>Hướng dẫn riêng:</b> "Luôn trả lời ngắn gọn, giọng trang trọng, dùng thuật ngữ ngành bảo hiểm"</li>
+      </ul>
+      <p class="small">Không phải giải thích lại bối cảnh mỗi lần!</p>
+    </div>
+    <div class="cols" style="grid-template-columns:1fr;gap:12px">
+      <div class="card"><h3>🏪 "Shop bánh của tôi"</h3><p class="small">Bảng giá, câu chuyện thương hiệu → viết caption, trả lời khách</p></div>
+      <div class="card"><h3>📚 "Ôn thi IELTS"</h3><p class="small">Đề cương, bài viết cũ → chấm bài, luyện từ vựng</p></div>
+      <div class="card"><h3>🏢 "Dự án ABC"</h3><p class="small">Biên bản, kế hoạch → báo cáo tiến độ</p></div>
+    </div>
+  </div>
+  <aside class="notes">Projects là bước nhảy vọt về hiệu quả cho người dùng thường xuyên. Có thể chia sẻ Project với đồng nghiệp ở gói Team. Gói Free có thể giới hạn số Project.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>🔎 Tìm kiếm web và Research</h2>
+  <div class="cols">
+    <div class="card"><div class="icon">🌐</div><h3>Tìm kiếm web</h3><p>Claude tra cứu Internet để trả lời câu hỏi về <b>tin tức, giá cả, sự kiện mới</b>, và kèm <b>nguồn</b> để bạn kiểm tra.</p><p class="muted small">"Tin tức mới nhất về giá vàng hôm nay"</p></div>
+    <div class="card"><div class="icon">🔬</div><h3>Research (nghiên cứu sâu)</h3><p>Claude tự tìm và đọc <b>nhiều nguồn</b> trong vài phút, rồi viết <b>báo cáo tổng hợp</b> có trích dẫn.</p><p class="muted small">"So sánh các gói bảo hiểm sức khỏe phổ biến cho gia đình trẻ"</p></div>
+  </div>
+  <div class="box warn" style="margin-top:22px"><span class="label">Thói quen tốt</span>Bấm vào <b>nguồn trích dẫn</b> để kiểm tra. Trang web có thể sai, và AI có thể hiểu sai trang web.</div>
+  <aside class="notes">Nhắc lại: khi không bật tìm kiếm web, Claude chỉ biết kiến thức đến một mốc thời gian nhất định. Hỏi tin tức mới mà không bật tìm kiếm sẽ cho kết quả cũ hoặc sai.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>🔌 Kết nối với ứng dụng của bạn</h2>
+  <div class="cols wide-left">
+    <div>
+      <p>Với <em class="term">Connectors</em> (trình kết nối), Claude có thể đọc và làm việc với dữ liệu trong các ứng dụng bạn cho phép:</p>
+      <div class="pills" style="margin-top:12px">
+        <span class="pill">📧 Gmail</span><span class="pill">📅 Google Calendar</span><span class="pill">📂 Google Drive</span>
+        <span class="pill">📝 Notion</span><span class="pill">🎨 Canva</span><span class="pill">💬 Slack</span><span class="pill">🗂️ Microsoft 365</span>
+      </div>
+      <p class="small" style="margin-top:16px">"Tóm tắt các email quan trọng tuần này" · "Tuần sau mình còn trống buổi nào?"</p>
+    </div>
+    <div class="box warn" style="align-self:center"><span class="label">Bạn kiểm soát</span>Bạn chọn kết nối ứng dụng nào trong <b>Settings → Connectors</b> và có thể ngắt bất cứ lúc nào. Chỉ kết nối khi thật sự cần.</div>
+  </div>
+  <aside class="notes">Đây là tính năng nâng cao, phù hợp khi học viên đã quen dùng. Danh sách connectors thay đổi liên tục. Nhắc lại nguyên tắc: chỉ cấp quyền tối thiểu cần thiết.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>🧠 Trí nhớ và cá nhân hóa</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">👤</div><h3>Thông tin cá nhân</h3><p>Trong <b>Settings</b>, cho Claude biết bạn là ai, làm nghề gì, thích được trả lời ra sao.</p></div>
+    <div class="card"><div class="icon">💾</div><h3>Trí nhớ (Memory)</h3><p>Claude ghi nhớ sở thích và bối cảnh <b>giữa các cuộc trò chuyện</b>. Bạn xem, sửa, xóa hoặc tắt được.</p></div>
+    <div class="card"><div class="icon">🎨</div><h3>Phong cách (Styles)</h3><p>Chọn kiểu trả lời: ngắn gọn, giải thích chi tiết, trang trọng… hoặc tự tạo phong cách riêng.</p></div>
+  </div>
+  <div class="box info" style="margin-top:22px"><span class="label">Riêng tư</span>Muốn một cuộc trò chuyện không lưu vào trí nhớ? Dùng chế độ <b>Incognito</b> (ẩn danh).</div>
+  <aside class="notes">Ví dụ hướng dẫn cá nhân: "Tôi là giáo viên tiểu học ở Hà Nội. Hãy trả lời bằng tiếng Việt, ngắn gọn, dùng ví dụ gần gũi với học sinh." Tính năng Memory có thể phụ thuộc gói và khu vực.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>🎙️ Nói chuyện bằng giọng nói</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Chế độ giọng nói</b> trên ứng dụng điện thoại: trò chuyện qua lại như gọi điện</li>
+        <li><b>Đọc chính tả:</b> nói thay vì gõ, trên điện thoại và máy tính</li>
+        <li>Lý tưởng khi đang lái xe (dừng an toàn!), nấu ăn, đi bộ</li>
+      </ul>
+    </div>
+    <div class="box accent" style="align-self:center"><span class="label">Ý tưởng</span><ul class="small"><li>Luyện nói tiếng Anh</li><li>Brainstorm khi đi bộ</li><li>Nhờ hướng dẫn từng bước khi nấu ăn</li><li>Người lớn tuổi ngại gõ phím</li></ul></div>
+  </div>
+  <aside class="notes">Demo trên điện thoại: bấm biểu tượng sóng âm/micro trong app. Giọng nói hỗ trợ tiếng Việt có thể khác nhau tùy thời điểm, nên kiểm tra trước buổi học.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>Kết hợp các tính năng</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Project</h3><p>Tạo Project "Kế hoạch kinh doanh quán cà phê"</p></div>
+    <div class="step"><div class="n">2</div><h3>Tài liệu</h3><p>Tải lên khảo sát khách hàng, bảng chi phí</p></div>
+    <div class="step"><div class="n">3</div><h3>Research</h3><p>Nghiên cứu thị trường cà phê khu vực</p></div>
+    <div class="step"><div class="n">4</div><h3>Artifact</h3><p>Tạo bản kế hoạch kinh doanh và bảng dự toán</p></div>
+    <div class="step"><div class="n">5</div><h3>Tinh chỉnh</h3><p>Trò chuyện để chỉnh sửa, rồi chia sẻ link</p></div>
+  </div>
+  <div class="box ok" style="margin-top:24px">Người dùng thành thạo <b>kết hợp</b> nhiều tính năng cho một mục tiêu lớn, thay vì hỏi đáp rời rạc.</div>
+  <aside class="notes">Đây là bức tranh "người dùng nâng cao". Không cần học viên làm ngay, chỉ cần thấy khả năng.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>Bài tập Module 6 <span class="tag">25 phút</span></h2>
+  <div class="exercise">
+    <span class="label">🟩 Thực hành tính năng</span>
+    <ol>
+      <li><b>Ảnh:</b> chụp một vật dụng/tài liệu bất kỳ và hỏi Claude về nó</li>
+      <li><b>File:</b> tải lên một PDF và yêu cầu tóm tắt 5 ý</li>
+      <li><b>Artifact:</b> "Tạo checklist chuẩn bị đi phỏng vấn dạng có thể đánh dấu"</li>
+      <li><b>Cá nhân hóa:</b> điền thông tin bản thân trong Settings</li>
+      <li><b>Project</b> (nếu có): tạo một Project cho việc bạn làm thường xuyên</li>
+    </ol>
+  </div>
+  <aside class="notes">Làm lần lượt, không bắt buộc hoàn thành hết. Học viên dùng gói Free có thể bỏ qua bước 5 nếu bị giới hạn.</aside>
+</section>
+
+<section class="slide" data-module="Module 6 · Tính năng nâng cao">
+  <h2>Tóm tắt Module 6</h2>
+  <table class="t">
+    <tr><th>Tính năng</th><th>Dùng khi</th></tr>
+    <tr><td>📎 File & ảnh</td><td>Cần Claude đọc tài liệu, nhìn hình</td></tr>
+    <tr><td>🧾 Artifacts</td><td>Cần một sản phẩm: tài liệu, bảng, công cụ</td></tr>
+    <tr><td>📁 Projects</td><td>Làm việc lặp lại với cùng bối cảnh</td></tr>
+    <tr><td>🔎 Tìm kiếm / Research</td><td>Cần thông tin mới, nhiều nguồn</td></tr>
+    <tr><td>🔌 Connectors</td><td>Làm việc với email, lịch, tài liệu của bạn</td></tr>
+    <tr><td>🧠 Trí nhớ & phong cách</td><td>Muốn Claude hiểu bạn hơn theo thời gian</td></tr>
+  </table>
+  <aside class="notes">Chuyển tiếp: "Càng nhiều tính năng mạnh, càng cần dùng an toàn. Đó là module cuối."</aside>
+</section>
+
+<!-- ===================== MODULE 7 ===================== -->
+<section class="slide module" data-module="Module 7 · An toàn & trách nhiệm">
+  <div class="kicker">Module 7</div>
+  <h1>Dùng AI an toàn & có trách nhiệm</h1>
+  <p style="font-size:26px">Kiểm chứng thông tin, bảo vệ dữ liệu, dùng AI trung thực</p>
+  <div class="big-num">7</div>
+  <aside class="notes">Module quan trọng không kém Module 4. Mục tiêu: học viên hình thành thói quen kiểm chứng và bảo mật ngay từ đầu.</aside>
+</section>
+
+<section class="slide" data-module="Module 7 · An toàn & trách nhiệm">
+  <h2>"Ảo giác": khi AI tự tin nói sai</h2>
+  <div class="cols">
+    <div>
+      <p><em class="term">Ảo giác</em> (hallucination) là khi AI tạo ra thông tin <b>nghe rất hợp lý nhưng sai</b> hoặc không tồn tại.</p>
+      <p class="small">Hay gặp với: <b>số liệu, ngày tháng, tên người, trích dẫn, điều luật, tên sách/bài báo, đường link</b>.</p>
+    </div>
+    <div class="box ok"><span class="label">Cách kiểm chứng</span><ul class="small">
+      <li>Hỏi: "Nguồn của thông tin này là gì?"</li>
+      <li>Bật <b>tìm kiếm web</b> và bấm vào nguồn</li>
+      <li>Đối chiếu với trang chính thức</li>
+      <li>Hỏi: "Bạn chắc chắn đến mức nào?"</li>
+      <li>Thông tin quan trọng → hỏi chuyên gia</li></ul></div>
+  </div>
+  <aside class="notes">Kể ví dụ thật (đã được báo chí đưa tin): có luật sư ở nước ngoài nộp cho tòa án các án lệ do AI bịa ra và bị xử phạt. Bài học: AI là điểm khởi đầu, không phải điểm kết thúc.</aside>
+</section>
+
+<section class="slide" data-module="Module 7 · An toàn & trách nhiệm">
+  <h2>🔐 Bảo mật: những gì KHÔNG nên dán vào AI</h2>
+  <div class="cols">
+    <div class="box bad"><span class="label">🚫 Không bao giờ</span><ul class="small">
+      <li>Mật khẩu, mã OTP, mã PIN</li><li>Số thẻ ngân hàng, CVV</li><li>Ảnh CCCD, hộ chiếu đầy đủ</li><li>Thông tin khách hàng, dữ liệu mật của công ty</li></ul></div>
+    <div class="box warn"><span class="label">⚠️ Cân nhắc</span><ul class="small">
+      <li>Hồ sơ bệnh án, thông tin sức khỏe</li><li>Thông tin cá nhân người khác</li><li>Hợp đồng, tài liệu nội bộ</li>
+      <li>→ <b>Che/xóa</b> tên, số điện thoại, địa chỉ trước khi dán</li></ul></div>
+  </div>
+  <div class="box info" style="margin-top:18px"><span class="label">Ở nơi làm việc</span>Hỏi bộ phận IT về <b>quy định dùng AI</b> của công ty. Nhiều công ty dùng gói Team/Enterprise có bảo mật riêng.</div>
+  <aside class="notes">Quy tắc đơn giản: "Đừng dán vào AI những gì bạn không muốn dán lên một diễn đàn công cộng." Cảnh giác với trang web hoặc app giả mạo Claude để lừa lấy thông tin.</aside>
+</section>
+
+<section class="slide" data-module="Module 7 · An toàn & trách nhiệm">
+  <h2>Quyền riêng tư: bạn kiểm soát được gì?</h2>
+  <div class="cols c3">
+    <div class="card"><div class="icon">⚙️</div><h3>Cài đặt dữ liệu</h3><p>Trong <b>Settings → Privacy</b>, chọn có cho phép dùng cuộc trò chuyện để cải thiện AI hay không</p></div>
+    <div class="card"><div class="icon">🗑️</div><h3>Xóa lịch sử</h3><p>Xóa từng cuộc trò chuyện, hoặc xóa / tắt trí nhớ</p></div>
+    <div class="card"><div class="icon">🕶️</div><h3>Ẩn danh</h3><p>Dùng chế độ <b>Incognito</b> cho các cuộc trò chuyện không muốn lưu lại</p></div>
+  </div>
+  <div class="box accent" style="margin-top:22px">Đọc <b>Chính sách quyền riêng tư</b> của Anthropic tại anthropic.com/legal để biết chi tiết. Chính sách có thể thay đổi, nên thỉnh thoảng hãy xem lại cài đặt.</div>
+  <aside class="notes">Mở trang Settings → Privacy trực tiếp để cả lớp xem. Chính sách khác nhau giữa gói cá nhân và gói doanh nghiệp. Không khẳng định thay Anthropic. Hướng dẫn học viên tự đọc và tự quyết định.</aside>
+</section>
+
+<section class="slide" data-module="Module 7 · An toàn & trách nhiệm">
+  <h2>Trung thực: bản quyền và học thuật</h2>
+  <div class="cols">
+    <div class="box ok"><span class="label">✅ Nên</span><ul class="small">
+      <li>Dùng AI để <b>hiểu bài</b>, lên dàn ý, góp ý bản nháp</li>
+      <li><b>Ghi rõ</b> có dùng AI khi trường/công ty yêu cầu</li>
+      <li>Viết lại bằng giọng văn và suy nghĩ của mình</li>
+      <li>Kiểm tra quy định của giáo viên, tòa soạn, khách hàng</li></ul></div>
+    <div class="box bad"><span class="label">❌ Không nên</span><ul class="small">
+      <li>Nộp nguyên văn bài AI viết như bài của mình</li>
+      <li>Dùng AI để gian lận trong thi cử</li>
+      <li>Sao chép tác phẩm có bản quyền của người khác</li>
+      <li>Tạo tin giả, mạo danh người khác</li></ul></div>
+  </div>
+  <aside class="notes">Nhấn mạnh: mỗi trường, mỗi công ty có quy định khác nhau về AI. Khi không chắc, hãy hỏi. Minh bạch luôn là lựa chọn an toàn.</aside>
+</section>
+
+<section class="slide" data-module="Module 7 · An toàn & trách nhiệm">
+  <h2>Hiểu đúng giới hạn của Claude</h2>
+  <div class="cols c4">
+    <div class="card"><div class="icon">📆</div><h3>Mốc kiến thức</h3><p>Kiến thức có điểm dừng. Cần bật tìm kiếm cho tin mới</p></div>
+    <div class="card"><div class="icon">⏳</div><h3>Giới hạn dùng</h3><p>Số tin nhắn có hạn theo gói, và sẽ được làm mới sau một khoảng thời gian</p></div>
+    <div class="card"><div class="icon">📏</div><h3>Độ dài</h3><p>Trò chuyện quá dài → mở cuộc mới hoặc tóm tắt lại</p></div>
+    <div class="card"><div class="icon">🙅</div><h3>Từ chối</h3><p>Có thể từ chối yêu cầu nguy hiểm. Nếu hiểu nhầm, hãy giải thích rõ mục đích</p></div>
+  </div>
+  <div class="box accent" style="margin-top:22px">Mẹo khi hết lượt: tạm chuyển sang model nhẹ hơn, gom nhiều câu hỏi vào một tin nhắn, hoặc chờ lượt làm mới.</div>
+  <aside class="notes">Khi chạm giới hạn, Claude sẽ hiển thị thời điểm có thể tiếp tục. Gom câu hỏi và mở cuộc trò chuyện mới giúp tiết kiệm lượt dùng.</aside>
+</section>
+
+<section class="slide" data-module="Module 7 · An toàn & trách nhiệm">
+  <h2>AI là trợ lý, bạn là người quyết định</h2>
+  <div class="center">
+    <p style="font-size:40px;line-height:1.35;max-width:980px">"Hãy dùng AI như một <b style="color:var(--accent)">đồng nghiệp giỏi nhưng đôi khi nhầm lẫn</b>: lắng nghe, cân nhắc, kiểm chứng, rồi <b>tự chịu trách nhiệm</b> với quyết định của mình."</p>
+  </div>
+  <div class="cols c3">
+    <div class="box ok small" style="text-align:center">🧠 Giữ tư duy phản biện</div>
+    <div class="box ok small" style="text-align:center">✅ Kiểm chứng điều quan trọng</div>
+    <div class="box ok small" style="text-align:center">🤝 Dùng minh bạch, có trách nhiệm</div>
+  </div>
+  <aside class="notes">Đây là thông điệp quan trọng nhất của cả khóa học. Có thể dừng lại để học viên chia sẻ cảm nghĩ.</aside>
+</section>
+
+<section class="slide" data-module="Module 7 · An toàn & trách nhiệm">
+  <h2>Ôn tập Module 7 <span class="tag">Bấm để xem đáp án</span></h2>
+  <div class="quiz">
+    <div class="q"><div class="qt">"Ảo giác" của AI là gì? Kể 2 cách kiểm chứng.</div><div class="qa">AI tạo thông tin nghe hợp lý nhưng sai. Kiểm chứng: hỏi nguồn, bật tìm kiếm web và bấm nguồn, đối chiếu trang chính thức, hỏi chuyên gia.</div></div>
+    <div class="q"><div class="qt">Kể 3 loại thông tin không bao giờ dán vào AI.</div><div class="qa">Mật khẩu/OTP, số thẻ ngân hàng, ảnh giấy tờ tùy thân, dữ liệu mật của khách hàng hoặc công ty.</div></div>
+    <div class="q"><div class="qt">Muốn một cuộc trò chuyện không lưu lại, bạn dùng gì?</div><div class="qa">Chế độ Incognito (ẩn danh), và/hoặc xóa cuộc trò chuyện sau khi dùng.</div></div>
+    <div class="q"><div class="qt">Dùng Claude viết bài luận ở trường có được không?</div><div class="qa">Tùy quy định của trường và giáo viên. Nên dùng để hiểu bài, lên dàn ý, góp ý; ghi rõ khi có dùng AI; không nộp nguyên văn bài AI viết.</div></div>
+  </div>
+  <aside class="notes">Có thể thêm tình huống thảo luận: "Đồng nghiệp dán danh sách lương nhân viên vào AI để tính thưởng, bạn sẽ góp ý gì?"</aside>
+</section>
+
+<!-- ===================== KẾT ===================== -->
+<section class="slide" data-module="Tổng kết">
+  <h2>Tổng kết: Claude từ A đến Z</h2>
+  <div class="cols c4" style="grid-template-rows:auto auto">
+    <div class="card"><h3>🧠 AI</h3><p class="small">Phần mềm học từ dữ liệu. LLM đoán chữ ở quy mô khổng lồ</p></div>
+    <div class="card"><h3>👋 Claude</h3><p class="small">Trợ lý AI của Anthropic. Haiku, Sonnet, Opus. Có trên web, điện thoại, máy tính</p></div>
+    <div class="card"><h3>💬 Trò chuyện</h3><p class="small">Hỏi tiếp, sửa, thử lại. Mở cuộc mới khi đổi chủ đề</p></div>
+    <div class="card"><h3>✍️ Prompt</h3><p class="small">Vai trò – Bối cảnh – Nhiệm vụ – Định dạng – Ví dụ</p></div>
+    <div class="card"><h3>🧰 Ứng dụng</h3><p class="small">Viết, đọc, học, làm việc, đời sống. Claude nháp 80%, bạn hoàn thiện</p></div>
+    <div class="card"><h3>🚀 Nâng cao</h3><p class="small">File, Artifacts, Projects, Research, Connectors, Memory, giọng nói</p></div>
+    <div class="card"><h3>🛡️ An toàn</h3><p class="small">Kiểm chứng, bảo mật, minh bạch</p></div>
+    <div class="card" style="background:var(--accent-soft)"><h3>⭐ Bạn</h3><p class="small">Người đặt câu hỏi, người kiểm chứng, người quyết định</p></div>
+  </div>
+  <aside class="notes">Đi nhanh qua từng ô, mời học viên nhắc lại một điều đáng nhớ nhất của mỗi module.</aside>
+</section>
+
+<section class="slide" data-module="Tổng kết">
+  <h2>Lộ trình tự học tiếp theo</h2>
+  <div class="cols">
+    <div>
+      <h3>📅 30 ngày đầu tiên</h3>
+      <ul class="small">
+        <li><b>Tuần 1:</b> mỗi ngày dùng Claude cho 1 việc nhỏ</li>
+        <li><b>Tuần 2:</b> xây sổ tay 10 prompt của riêng bạn</li>
+        <li><b>Tuần 3:</b> thử file, ảnh, Artifacts</li>
+        <li><b>Tuần 4:</b> tạo Project cho việc lặp lại hằng tuần</li>
+      </ul>
+    </div>
+    <div>
+      <h3>📚 Tài liệu chính thức</h3>
+      <ul class="small">
+        <li><b>Anthropic Academy</b>: khóa học miễn phí về Claude (anthropic.com/learn)</li>
+        <li><b>Trung tâm trợ giúp</b>: support.claude.com</li>
+        <li><b>Hỏi chính Claude:</b> "Làm thế nào để dùng tính năng X?"</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box accent" style="margin-top:18px">Cách học tốt nhất: <b>dùng mỗi ngày cho việc thật</b>.</div>
+  <aside class="notes">Kiểm tra lại đường dẫn tài liệu trước buổi học vì có thể thay đổi. Khuyến khích học viên lập nhóm Zalo/Facebook để chia sẻ prompt hay sau khóa học.</aside>
+</section>
+
+<section class="slide cover" data-module="Tổng kết">
+  <div class="center">
+    <div class="kicker">Cảm ơn các bạn!</div>
+    <h1>Hỏi & Đáp</h1>
+    <p class="lead" style="font-size:30px">Câu hỏi hay nhất hôm nay là câu bạn sẽ hỏi Claude vào ngày mai.</p>
+  </div>
+  <div class="big-num">?</div>
+  <aside class="notes">Mở phần hỏi đáp. Có thể demo trực tiếp các câu hỏi của học viên trên Claude. Thu phản hồi khóa học.</aside>
+</section>
+
+</div><!-- /stage -->
+
+<div id="notes-panel"><div class="h">Ghi chú giảng viên</div><div id="notes-text"></div></div>
+<div id="help">← → chuyển slide · O tổng quan · N ghi chú · F toàn màn hình</div>
+<div id="hud">
+  <button id="b-prev" title="Slide trước">◀</button>
+  <button id="b-next" title="Slide sau">▶</button>
+  <button id="b-ov" title="Tổng quan (O)">▦</button>
+  <button id="b-notes" title="Ghi chú (N)">✎</button>
+  <button id="b-fs" title="Toàn màn hình (F)">⛶</button>
+</div>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(stage.querySelectorAll('.slide'));
+  const N = slides.length;
+  let cur = 0;
+
+  // Footer on every slide
+  slides.forEach((s, i) => {
+    const f = document.createElement('div');
+    f.className = 'footer';
+    f.innerHTML = '<span><span class="brand">Claude từ A–Z</span> · ' + (s.dataset.module || '') + '</span><span>' + (i + 1) + ' / ' + N + '</span>';
+    s.appendChild(f);
+  });
+
+  function fit() {
+    if (document.body.classList.contains('overview')) return;
+    const k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+  }
+
+  function go(i, push) {
+    cur = Math.max(0, Math.min(N - 1, i));
+    slides.forEach((s, j) => s.classList.toggle('active', j === cur));
+    document.getElementById('progress').style.width = ((cur + 1) / N * 100) + '%';
+    const n = slides[cur].querySelector('aside.notes');
+    document.getElementById('notes-text').textContent = n ? n.textContent.trim() : '';
+    if (push !== false) history.replaceState(null, '', '#slide-' + (cur + 1));
+  }
+
+  function toggleOverview(force) {
+    const on = document.body.classList.toggle('overview', force);
+    if (on) { stage.style.transform = ''; slides[cur].scrollIntoView({ block: 'center' }); }
+    else fit();
+  }
+
+  function fullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(N - 1);
+    else if (k === 'o' || k === 'O' || (k === 'Escape' && document.body.classList.contains('overview'))) toggleOverview();
+    else if (k === 'n' || k === 'N') document.body.classList.toggle('show-notes');
+    else if (k === 'f' || k === 'F') fullscreen();
+  });
+
+  // Click handling: overview jump, quiz reveal
+  stage.addEventListener('click', (e) => {
+    if (document.body.classList.contains('overview')) {
+      const s = e.target.closest('.slide');
+      if (s) { go(slides.indexOf(s)); toggleOverview(false); }
+      return;
+    }
+    const q = e.target.closest('.q');
+    if (q) q.classList.toggle('open');
+  });
+
+  // Touch swipe
+  let tx = null;
+  document.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  });
+
+  document.getElementById('b-prev').onclick = () => go(cur - 1);
+  document.getElementById('b-next').onclick = () => go(cur + 1);
+  document.getElementById('b-ov').onclick = () => toggleOverview();
+  document.getElementById('b-notes').onclick = () => document.body.classList.toggle('show-notes');
+  document.getElementById('b-fs').onclick = fullscreen;
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    const m = location.hash.match(/slide-(\d+)/);
+    if (m) go(parseInt(m[1], 10) - 1, false);
+  });
+
+  const m = location.hash.match(/slide-(\d+)/);
+  fit();
+  setTimeout(() => document.getElementById('help').classList.add('hide'), 5000);
+  go(m ? parseInt(m[1], 10) - 1 : 0, false);
+})();
+</script>
+</body>
+</html>

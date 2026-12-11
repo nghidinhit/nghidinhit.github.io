@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dùng Claude để xây dựng video TikTok</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f1e1c; --muted: #6b6760; --line: #e4e0d8; --panel: #f4f2ed;
+    --accent: #c15f3c; --accent-soft: #f6e7df; --code-bg: #1e1d1b; --code-fg: #eeeae2;
+    --ok: #2f7d4f; --ok-soft: #e4f2ea; --warn: #a15c00; --warn-soft: #fbf0dc;
+    --info: #2a5d8f; --info-soft: #e3edf7; --bad: #a33a3a; --bad-soft: #f7e3e3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #2a2926; overflow: hidden; }
+  body { font: 22px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--fg); }
+
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); padding: 52px 72px 60px;
+    display: none; flex-direction: column; overflow: hidden; }
+  .slide.active { display: flex; }
+  .slide::after { content: attr(data-part); position: absolute; right: 72px; top: 22px;
+    font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+
+  .kicker { font-size: 14px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+  h1 { font-size: 60px; line-height: 1.12; margin: 0 0 18px; letter-spacing: -.01em; }
+  h2 { font-size: 38px; line-height: 1.2; margin: 0 0 22px; letter-spacing: -.01em; }
+  h3 { font-size: 22px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0; padding-left: 26px; }
+  li { margin: 6px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 17px; }
+  .xs { font-size: 15px; }
+  em.hl { font-style: normal; background: var(--accent-soft); color: var(--accent); padding: 0 6px; border-radius: 4px; font-weight: 600; }
+  b { font-weight: 700; }
+
+  .cols { display: grid; gap: 22px; flex: 1; min-height: 0; }
+  .c2 { grid-template-columns: 1fr 1fr; }
+  .c3 { grid-template-columns: repeat(3, 1fr); }
+  .c4 { grid-template-columns: repeat(4, 1fr); }
+  .c-2-1 { grid-template-columns: 1.5fr 1fr; }
+  .c-1-2 { grid-template-columns: 1fr 1.5fr; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; font-size: 18px; }
+  .card h3 { font-size: 20px; }
+  .card .num { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff;
+    align-items: center; justify-content: center; font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+  .card.ok { border-top: 5px solid var(--ok); }
+  .card.bad { border-top: 5px solid var(--bad); }
+  .card.info { border-top: 5px solid var(--info); }
+  .card.acc { border-top: 5px solid var(--accent); }
+
+  .callout { border-left: 5px solid; border-radius: 8px; padding: 12px 18px; font-size: 18px; margin-top: 14px; }
+  .callout.tip { border-color: var(--ok); background: var(--ok-soft); }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.info { border-color: var(--info); background: var(--info-soft); }
+
+  .prompt { position: relative; background: var(--code-bg); color: var(--code-fg); border-radius: 12px;
+    padding: 18px 22px; font: 16.5px/1.55 "JetBrains Mono", "SFMono-Regular", Consolas, monospace; white-space: pre-wrap; }
+  .prompt .label { position: absolute; top: -11px; left: 18px; background: var(--accent); color: #fff; font: 700 12px/1 sans-serif;
+    padding: 5px 10px; border-radius: 999px; letter-spacing: .06em; }
+  .prompt .var { color: #e0a96d; }
+  .prompt .cm { color: #8d9a7b; }
+  .cols > .prompt { align-self: start; }
+  .copy { position: absolute; top: 10px; right: 10px; background: #3a3835; color: #eeeae2; border: 0; border-radius: 6px;
+    font: 13px sans-serif; padding: 5px 10px; cursor: pointer; }
+  .copy:hover { background: var(--accent); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 17px; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: #f1ede5; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* Chapter slides */
+  .slide.chapter { background: var(--accent); color: #fff; justify-content: center; }
+  .slide.chapter .kicker { color: #fff; opacity: .8; }
+  .slide.chapter h1 { font-size: 72px; }
+  .slide.chapter p { font-size: 24px; opacity: .9; max-width: 820px; }
+  .slide.chapter::after { color: rgba(255,255,255,.7); }
+
+  .slide.cover { background: linear-gradient(135deg, #fbfaf7 0%, #f6e7df 100%); justify-content: center; }
+  .tag { display: inline-block; font-size: 15px; padding: 4px 14px; border-radius: 999px; background: #fff;
+    border: 1px solid var(--line); color: var(--accent); font-weight: 600; margin-right: 8px; }
+
+  /* Flow */
+  .flow { display: flex; gap: 10px; align-items: stretch; margin: 6px 0 10px; }
+  .flow .step { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 16px; position: relative; }
+  .flow .step b { display: block; font-size: 19px; margin-bottom: 4px; }
+  .flow .step .who { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  .who.cl { background: var(--accent-soft); color: var(--accent); }
+  .who.you { background: var(--info-soft); color: var(--info); }
+  .flow .arrow { align-self: center; color: var(--accent); font-size: 26px; font-weight: 700; }
+
+  /* Phone mockup */
+  .phone { width: 280px; height: 510px; border-radius: 36px; background: #111; padding: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.25); flex: none; }
+  .phone .screen { width: 100%; height: 100%; border-radius: 26px; background: linear-gradient(180deg, #3d2a22, #15110f);
+    color: #fff; position: relative; overflow: hidden; padding: 40px 18px 18px; font-size: 14px; }
+  .phone .ost { background: #fff; color: #111; font-weight: 800; font-size: 19px; padding: 6px 10px; border-radius: 6px; display: inline-block; line-height: 1.25; }
+  .phone .cap { position: absolute; left: 18px; right: 60px; bottom: 22px; font-size: 13px; line-height: 1.4; }
+  .phone .side { position: absolute; right: 12px; bottom: 90px; display: flex; flex-direction: column; gap: 16px; align-items: center; font-size: 11px; }
+  .phone .side span { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.22); display: block; }
+  .phone .time { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font-size: 12px; opacity: .7; }
+
+  .script td:first-child { white-space: nowrap; font-weight: 700; color: var(--accent); }
+  .check li { list-style: none; position: relative; padding-left: 6px; }
+  .check li::before { content: "☐"; position: absolute; left: -24px; color: var(--accent); }
+  .check { padding-left: 30px; }
+  .pill { display: inline-block; font-size: 14px; padding: 3px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); margin: 3px 4px 3px 0; }
+
+  /* Chrome */
+  #bar { position: fixed; left: 0; top: 0; height: 4px; background: var(--accent); transition: width .2s; z-index: 5; }
+  #count { position: fixed; right: 18px; bottom: 12px; color: #bbb; font: 13px sans-serif; z-index: 5; }
+  #hint { position: fixed; left: 18px; bottom: 12px; color: #888; font: 12px sans-serif; z-index: 5; transition: opacity 1s; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: #fff; overflow: visible; height: auto; }
+    #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { position: relative; display: flex !important; width: 1280px; height: 720px; page-break-after: always; break-after: page; }
+    #bar, #count, #hint, .copy { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage">
+
+<!-- ============ MỞ ĐẦU ============ -->
+<section class="slide cover" data-part="">
+  <div class="kicker">Khóa học thực hành</div>
+  <h1>Dùng Claude để xây dựng<br>video TikTok</h1>
+  <p style="font-size:26px;max-width:900px" class="muted">Từ ý tưởng, kịch bản, quay dựng đến đăng và tối ưu: biến Claude thành trợ lý nội dung cho kênh của bạn.</p>
+  <div style="margin-top:22px">
+    <span class="tag">Dành cho creator &amp; marketer</span>
+    <span class="tag">Không cần biết code</span>
+    <span class="tag">~90 phút</span>
+  </div>
+</section>
+
+<section class="slide" data-part="Mở đầu">
+  <div class="kicker">Mục tiêu</div>
+  <h2>Sau buổi học, bạn sẽ làm được</h2>
+  <div class="cols c3">
+    <div class="card acc"><div class="num">1</div><h3>Thiết lập trợ lý</h3>Tạo một Project trên Claude chứa hồ sơ kênh, khán giả và giọng điệu, để không phải giải thích lại mỗi lần.</div>
+    <div class="card acc"><div class="num">2</div><h3>Ý tưởng &amp; kịch bản</h3>Sinh hàng chục ý tưởng, chọn lọc có tiêu chí, viết hook và kịch bản chi tiết theo từng giây.</div>
+    <div class="card acc"><div class="num">3</div><h3>Shot list &amp; dựng</h3>Chuyển kịch bản thành danh sách cảnh quay, lời thoại lồng tiếng và phụ đề cho CapCut/Canva.</div>
+    <div class="card acc"><div class="num">4</div><h3>Caption &amp; lịch đăng</h3>Viết caption, CTA, hashtag và lên lịch đăng 2 tuần.</div>
+    <div class="card acc"><div class="num">5</div><h3>Đọc số liệu</h3>Dùng ảnh chụp analytics và bình luận để rút ra bài học cho video tiếp theo.</div>
+    <div class="card acc"><div class="num">6</div><h3>Thư viện prompt</h3>Mang về bộ prompt mẫu dùng ngay cho kênh của mình.</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Mở đầu">
+  <div class="kicker">Hiểu đúng công cụ</div>
+  <h2>Claude làm được gì, không làm được gì?</h2>
+  <div class="cols c2">
+    <div class="card ok"><h3>✅ Claude giỏi</h3>
+      <ul>
+        <li>Brainstorm ý tưởng, góc nhìn, series</li>
+        <li>Viết hook, kịch bản, lời thoại, chữ trên màn hình</li>
+        <li>Lập shot list, storyboard dạng bảng</li>
+        <li>Viết caption, CTA, gợi ý hashtag</li>
+        <li>Đọc ảnh chụp màn hình, file bạn tải lên, rồi phân tích và nhận xét</li>
+        <li>Lên lịch, checklist, quy trình</li>
+      </ul></div>
+    <div class="card bad"><h3>❌ Claude không làm</h3>
+      <ul>
+        <li>Không tự quay, dựng hay xuất file video</li>
+        <li>Không tạo giọng đọc hay nhạc</li>
+        <li>Không tạo ảnh hay video như các công cụ AI tạo hình</li>
+        <li>Không đăng bài hay truy cập tài khoản TikTok của bạn</li>
+        <li>Không biết chắc trend hôm nay đang hot; bạn cần tự kiểm tra trên TikTok</li>
+      </ul></div>
+  </div>
+  <div class="callout info"><b>Cách nghĩ đúng:</b> Claude là "bộ não" của quy trình. Phần quay, dựng, giọng đọc vẫn do bạn và các công cụ như CapCut, Canva đảm nhận.</div>
+</section>
+
+<section class="slide" data-part="Mở đầu">
+  <div class="kicker">Bản đồ khóa học</div>
+  <h2>Quy trình 6 bước làm một video TikTok</h2>
+  <div class="flow">
+    <div class="step"><b>1. Chuẩn bị</b>Hồ sơ kênh, khán giả, giọng điệu<br><span class="who cl">Claude + bạn</span></div><div class="arrow">→</div>
+    <div class="step"><b>2. Ý tưởng</b>Brainstorm, chấm điểm, chọn<br><span class="who cl">Claude dẫn</span></div><div class="arrow">→</div>
+    <div class="step"><b>3. Kịch bản</b>Hook, lời thoại, chữ màn hình<br><span class="who cl">Claude dẫn</span></div><div class="arrow">→</div>
+    <div class="step"><b>4. Quay &amp; dựng</b>Shot list, quay, CapCut<br><span class="who you">Bạn dẫn</span></div><div class="arrow">→</div>
+    <div class="step"><b>5. Đăng</b>Caption, hashtag, giờ đăng<br><span class="who cl">Claude dẫn</span></div><div class="arrow">→</div>
+    <div class="step"><b>6. Tối ưu</b>Số liệu, bình luận, video kế<br><span class="who cl">Claude + bạn</span></div>
+  </div>
+  <div class="cols c2" style="margin-top:18px">
+    <div class="callout tip" style="margin:0"><b>Vòng lặp:</b> bước 6 cung cấp dữ liệu cho bước 2. Càng làm nhiều, Claude càng hiểu kênh của bạn (nếu bạn lưu bài học vào Project).</div>
+    <div class="callout warn" style="margin:0"><b>Nguyên tắc vàng:</b> Claude đưa ra bản nháp, bạn là người quyết định cuối cùng. Luôn chỉnh lại cho đúng giọng của mình.</div>
+  </div>
+</section>
+
+<!-- ============ PHẦN 1 ============ -->
+<section class="slide chapter" data-part="Phần 1">
+  <div class="kicker">Phần 1</div>
+  <h1>Chuẩn bị:<br>dạy Claude hiểu kênh của bạn</h1>
+  <p>Mười lăm phút thiết lập ban đầu giúp tiết kiệm hàng giờ giải thích lại về sau.</p>
+</section>
+
+<section class="slide" data-part="Phần 1 · Chuẩn bị">
+  <div class="kicker">Bắt đầu</div>
+  <h2>Ba tính năng của claude.ai bạn sẽ dùng nhiều nhất</h2>
+  <div class="cols c3">
+    <div class="card info"><h3>💬 Chat</h3>Hỏi đáp, viết, sửa nhiều lượt. Mỗi cuộc trò chuyện là một "phiên làm việc" cho một video hoặc một chủ đề.<p class="small muted" style="margin-top:10px">Mẹo: đặt tên chat rõ ràng, ví dụ "Video #12: mẹo tiết kiệm".</p></div>
+    <div class="card info"><h3>📎 Tải file &amp; ảnh</h3>Kéo thả ảnh chụp màn hình analytics, bình luận, file kịch bản cũ, PDF sản phẩm… để Claude đọc và phân tích.<p class="small muted" style="margin-top:10px">Mẹo: ảnh chụp rõ nét, cắt bớt phần thừa.</p></div>
+    <div class="card info"><h3>📁 Projects</h3>Nhóm các chat cùng chủ đề, kèm <b>hướng dẫn riêng</b> và <b>tài liệu nền</b> mà mọi chat trong Project đều dùng chung.<p class="small muted" style="margin-top:10px">Mẹo: mỗi kênh TikTok là một Project.</p></div>
+  </div>
+  <div class="callout tip">Tên gọi và vị trí nút có thể thay đổi theo phiên bản giao diện. Nếu không thấy, hãy tìm mục <b>Projects</b> ở thanh bên trái.</div>
+</section>
+
+<section class="slide" data-part="Phần 1 · Chuẩn bị">
+  <div class="kicker">Thiết lập một lần</div>
+  <h2>Tạo Project "Kênh TikTok của tôi"</h2>
+  <div class="cols c-1-2">
+    <div>
+      <h3>Tải lên làm tài liệu nền</h3>
+      <ul class="small">
+        <li><b>Hồ sơ kênh:</b> ngách, mục tiêu, sản phẩm (nếu bán hàng)</li>
+        <li><b>Chân dung khán giả:</b> tuổi, nỗi đau, mong muốn, từ ngữ họ hay dùng</li>
+        <li><b>Giọng điệu:</b> vui, chuyên gia, thân thiện, xưng hô gì</li>
+        <li><b>3–5 kịch bản tốt nhất</b> bạn từng làm</li>
+        <li><b>Điều cấm:</b> chủ đề tránh, từ không dùng</li>
+        <li><b>Nhật ký bài học</b> (cập nhật dần, xem Phần 5)</li>
+      </ul>
+    </div>
+    <div class="prompt"><span class="label">VÍ DỤ HỒ SƠ KÊNH</span>Kênh: @bep_nha_minh (nấu ăn tiết kiệm)
+Mục tiêu: 100K follow trong 6 tháng, bán khóa học nấu ăn
+Khán giả: sinh viên, người mới đi làm 18–28 tuổi,
+  sống một mình, ít thời gian, ngân sách 50K/bữa
+Nỗi đau: lười nấu, sợ tốn tiền, ăn ngoài chán
+Giọng điệu: vui, gần gũi, xưng "mình – các bạn",
+  hay dùng câu cảm thán, không nói giọng chuyên gia
+Định dạng mạnh nhất: video 30–45s, quay từ trên xuống
+Tránh: chê bai món ăn vùng miền, quảng cáo lộ liễu</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 1 · Chuẩn bị">
+  <div class="kicker">Kỹ năng nền tảng</div>
+  <h2>Công thức prompt 5 thành phần</h2>
+  <div class="cols c-1-2">
+    <table>
+      <tr><th>Thành phần</th><th>Trả lời câu hỏi</th></tr>
+      <tr><td><b>Vai trò</b></td><td>Claude đóng vai ai?</td></tr>
+      <tr><td><b>Bối cảnh</b></td><td>Kênh nào, khán giả nào, mục tiêu gì?</td></tr>
+      <tr><td><b>Nhiệm vụ</b></td><td>Cần làm chính xác việc gì?</td></tr>
+      <tr><td><b>Định dạng</b></td><td>Trả về dạng bảng, danh sách, bao nhiêu chữ?</td></tr>
+      <tr><td><b>Ví dụ</b></td><td>Mẫu bạn thích (hoặc không thích)</td></tr>
+    </table>
+    <div class="prompt"><span class="label">PROMPT MẪU</span><span class="cm"># Vai trò</span>
+Bạn là biên kịch TikTok chuyên mảng nấu ăn.
+<span class="cm"># Bối cảnh</span>
+Kênh của mình dành cho sinh viên, ngân sách 50K/bữa.
+<span class="cm"># Nhiệm vụ</span>
+Viết kịch bản 30 giây cho món "trứng chiên nước mắm".
+<span class="cm"># Định dạng</span>
+Bảng 3 cột: Thời gian | Lời thoại | Hình ảnh.
+Lời thoại tối đa 75 chữ.
+<span class="cm"># Ví dụ</span>
+Hook kiểu như: "50K mà ăn sang như nhà hàng?"</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 1 · Chuẩn bị">
+  <div class="kicker">Dán vào phần hướng dẫn của Project</div>
+  <h2>Prompt mẫu: thiết lập "trợ lý nội dung"</h2>
+  <div class="prompt"><span class="label">PROJECT INSTRUCTIONS</span><button class="copy">Copy</button>Bạn là trợ lý nội dung TikTok cho kênh được mô tả trong tài liệu "Hồ sơ kênh".
+
+Khi làm việc:
+1. Luôn viết cho đúng khán giả và giọng điệu trong hồ sơ kênh.
+2. Viết tiếng Việt văn nói, câu ngắn, như người thật đang nói chuyện.
+3. Mọi kịch bản phải có hook trong 3 giây đầu và một CTA ở cuối.
+4. Khi đưa nhiều phương án, đánh số để mình dễ chọn.
+5. Nếu thiếu thông tin quan trọng (sản phẩm, độ dài, mục tiêu), hỏi lại
+   tối đa 3 câu trước khi viết.
+6. Không bịa số liệu, giá cả hay nghiên cứu. Nếu cần số liệu, ghi rõ
+   [CẦN KIỂM TRA].
+7. Tham khảo "Nhật ký bài học" để tránh lặp lại điều đã không hiệu quả.</div>
+  <div class="callout tip">Quy tắc 5 và 6 rất quan trọng: chúng giúp Claude hỏi lại thay vì đoán, và đánh dấu chỗ bạn cần tự kiểm chứng.</div>
+</section>
+
+<section class="slide" data-part="Phần 1 · Chuẩn bị">
+  <div class="kicker">Tránh sai lầm</div>
+  <h2>4 lỗi prompt thường gặp</h2>
+  <div class="cols c2">
+    <div class="card bad"><h3>Mơ hồ</h3><span class="muted">❌ "Viết kịch bản TikTok về nấu ăn"</span><br>✅ "Viết kịch bản 30s, món trứng chiên, cho sinh viên, giọng vui"</div>
+    <div class="card bad"><h3>Không nói khán giả</h3><span class="muted">❌ "Viết hook hay"</span><br>✅ "Viết hook cho mẹ bỉm 25–35 tuổi đang lo con biếng ăn"</div>
+    <div class="card bad"><h3>Không giới hạn độ dài</h3><span class="muted">❌ Kết quả 300 chữ cho video 15 giây</span><br>✅ "Lời thoại tối đa 40 chữ (khoảng 15 giây đọc)"</div>
+    <div class="card bad"><h3>Chấp nhận bản đầu tiên</h3><span class="muted">❌ Copy nguyên văn đi quay</span><br>✅ Yêu cầu 3 phương án, chọn 1, rồi sửa tiếp 2–3 lượt</div>
+  </div>
+  <div class="callout info"><b>Quy đổi nhanh:</b> người Việt nói khoảng 2,5–3 chữ mỗi giây, nên video 15s ≈ 40 chữ, 30s ≈ 80 chữ, 60s ≈ 160 chữ.</div>
+</section>
+
+<!-- ============ PHẦN 2 ============ -->
+<section class="slide chapter" data-part="Phần 2">
+  <div class="kicker">Phần 2</div>
+  <h1>Ý tưởng:<br>không bao giờ hết đề tài</h1>
+  <p>Biến Claude thành phòng brainstorm hoạt động 24/7, rồi lọc ý tưởng bằng tiêu chí rõ ràng.</p>
+</section>
+
+<section class="slide" data-part="Phần 2 · Ý tưởng">
+  <div class="kicker">Khung chiến lược</div>
+  <h2>Brainstorm theo trụ cột nội dung (content pillars)</h2>
+  <div class="cols c-2-1">
+    <div>
+      <p>Mỗi kênh nên có <b>3–5 trụ cột</b>, tức các nhóm chủ đề lặp lại. Nhờ đó khán giả biết kênh bạn nói về gì, và bạn không bị "bí đề".</p>
+      <table>
+        <tr><th>Trụ cột</th><th>Ví dụ (kênh nấu ăn tiết kiệm)</th></tr>
+        <tr><td>Hướng dẫn</td><td>Món 50K, nấu trong 10 phút</td></tr>
+        <tr><td>Mẹo</td><td>Bảo quản rau 1 tuần không héo</td></tr>
+        <tr><td>Thử thách</td><td>7 ngày ăn chỉ với 300K</td></tr>
+        <tr><td>Hậu trường</td><td>Đi chợ cùng mình</td></tr>
+        <tr><td>Phản hồi</td><td>Trả lời bình luận của các bạn</td></tr>
+      </table>
+    </div>
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Dựa vào hồ sơ kênh, đề xuất 5 trụ cột nội dung.
+
+Với mỗi trụ cột, cho biết:
+- Mục đích (thu hút, tạo tin tưởng, hay bán hàng)
+- Tỷ lệ nên đăng (%)
+- 3 ví dụ tiêu đề video</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 2 · Ý tưởng">
+  <div class="kicker">Sản xuất hàng loạt</div>
+  <h2>Prompt: 30 ý tưởng video trong một lần hỏi</h2>
+  <div class="cols c-2-1">
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Hãy đề xuất 30 ý tưởng video TikTok cho kênh của mình,
+chia đều cho 5 trụ cột nội dung.
+
+Trình bày dạng bảng với các cột:
+| # | Trụ cột | Tiêu đề video | Góc nhìn độc đáo | Hook gợi ý |
+
+Yêu cầu:
+- Mỗi ý tưởng quay được bằng điện thoại, trong 1 buổi.
+- Ít nhất 10 ý tưởng có yếu tố bất ngờ hoặc gây tranh luận nhẹ.
+- Tránh các ý tưởng quá chung chung như "5 mẹo nấu ăn".</div>
+    <div>
+      <div class="card info"><h3>Vì sao hiệu quả?</h3>
+        <ul class="small">
+          <li>Số lượng lớn giúp tìm được vài ý tưởng thật sự hay</li>
+          <li>Cột <b>góc nhìn độc đáo</b> buộc Claude tránh ý tưởng nhàm</li>
+          <li>Ràng buộc "quay trong 1 buổi" giữ ý tưởng khả thi</li>
+        </ul></div>
+      <div class="callout tip">Hỏi tiếp: <i>"Thêm 10 ý tưởng nữa, khác hẳn những cái trên."</i></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 2 · Ý tưởng">
+  <div class="kicker">Giữ chân người xem</div>
+  <h2>Biến một chủ đề thành chuỗi series</h2>
+  <div class="cols c2">
+    <div>
+      <p>Series khiến người xem <b>follow để xem phần tiếp</b>, cách tăng follow hiệu quả nhất.</p>
+      <div class="card" style="margin-top:10px">
+        <h3>Ví dụ: "7 ngày ăn với 300K"</h3>
+        <ul class="small">
+          <li>Tập 1: Đi chợ, chia ngân sách</li>
+          <li>Tập 2–6: Mỗi ngày một thực đơn</li>
+          <li>Tập 7: Tổng kết, còn dư bao nhiêu?</li>
+        </ul>
+        <p class="small muted" style="margin-top:8px">Mỗi tập kết thúc bằng một câu "nhử" cho tập sau.</p>
+      </div>
+    </div>
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Biến ý tưởng "<span class="var">[chủ đề]</span>" thành một series
+<span class="var">[5–7]</span> tập.
+
+Cho mỗi tập:
+- Tiêu đề (có số tập, ví dụ "Ngày 3/7")
+- Nội dung chính trong 1 câu
+- Câu kết "nhử" tập sau
+- Chữ trên màn hình (dưới 8 chữ)
+
+Đề xuất thêm tên series ngắn, dễ nhớ.</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 2 · Ý tưởng">
+  <div class="kicker">Chọn lọc có tiêu chí</div>
+  <h2>Lọc ý tưởng bằng bảng chấm điểm</h2>
+  <div class="cols c-2-1">
+    <div>
+      <table>
+        <tr><th>Ý tưởng</th><th>Hấp dẫn</th><th>Dễ quay</th><th>Hợp kênh</th><th>Tổng</th></tr>
+        <tr><td>Mì gói "nâng cấp" 3 cấp độ</td><td>5</td><td>5</td><td>5</td><td><b>15</b></td></tr>
+        <tr><td>7 ngày ăn với 300K</td><td>5</td><td>3</td><td>5</td><td><b>13</b></td></tr>
+        <tr><td>So sánh 3 loại nồi chiên</td><td>3</td><td>2</td><td>3</td><td><b>8</b></td></tr>
+      </table>
+      <div class="callout warn">Điểm của Claude chỉ để tham khảo. Bạn biết khán giả của mình rõ nhất; nếu thấy sai, hãy hỏi Claude vì sao nó chấm như vậy.</div>
+    </div>
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Chấm điểm 30 ý tưởng trên theo
+thang 1–5 cho 3 tiêu chí:
+- Hấp dẫn với khán giả mục tiêu
+- Dễ quay (thời gian, đạo cụ)
+- Hợp với kênh
+
+Sắp xếp từ cao đến thấp.
+Giải thích ngắn cho top 5.</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 2 · Ý tưởng">
+  <div class="kicker">Bắt trend đúng cách</div>
+  <h2>Lấy cảm hứng từ trend, không sao chép</h2>
+  <div class="cols c2">
+    <div>
+      <ol class="small">
+        <li>Lướt TikTok, ghi lại trend đang lên (định dạng, âm thanh, câu nói)</li>
+        <li><b>Mô tả</b> trend cho Claude, hoặc tải ảnh chụp màn hình lên</li>
+        <li>Nhờ Claude <b>chuyển thể</b> cho ngách của bạn</li>
+        <li>Tự kiểm tra: trend còn hot không? Âm thanh có dùng được không?</li>
+      </ol>
+      <div class="callout warn">Claude không xem được TikTok theo thời gian thực. Việc phát hiện trend là của <b>bạn</b>; việc chuyển thể là thế mạnh của Claude.</div>
+    </div>
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Đang có trend sau trên TikTok:
+"<span class="var">[mô tả: định dạng, cấu trúc, câu nói,
+cách quay]</span>"
+
+Hãy đề xuất 5 cách chuyển thể trend này cho kênh
+của mình, sao cho:
+- Giữ được cấu trúc nhận diện của trend
+- Nội dung hoàn toàn của mình, hợp ngách
+- Không sao chép lời thoại của video gốc
+
+Xếp hạng theo mức độ phù hợp.</div>
+  </div>
+</section>
+
+<!-- ============ PHẦN 3 ============ -->
+<section class="slide chapter" data-part="Phần 3">
+  <div class="kicker">Phần 3</div>
+  <h1>Hook &amp; kịch bản:<br>giữ người xem đến giây cuối</h1>
+  <p>Phần Claude mạnh nhất, và cũng là phần quyết định video có được xem hết hay không.</p>
+</section>
+
+<section class="slide" data-part="Phần 3 · Hook & kịch bản">
+  <div class="kicker">3 giây đầu quyết định tất cả</div>
+  <h2>6 dạng hook phổ biến</h2>
+  <div class="cols c3">
+    <div class="card acc"><h3>❓ Câu hỏi</h3>"Bạn có biết mình đang rửa rau sai cách?"</div>
+    <div class="card acc"><h3>😮 Gây sốc / ngược đời</h3>"Đừng bao giờ bảo quản trứng trong tủ lạnh… nếu bạn chưa biết điều này."</div>
+    <div class="card acc"><h3>🔢 Con số cụ thể</h3>"Bữa tối 4 người chỉ 47.000 đồng."</div>
+    <div class="card acc"><h3>🎯 Gọi đúng người</h3>"Nếu bạn là sinh viên ở trọ, xem ngay video này."</div>
+    <div class="card acc"><h3>🎬 Bắt đầu từ kết quả</h3>Cho thấy món ăn hoàn thành trước, rồi mới hướng dẫn.</div>
+    <div class="card acc"><h3>📖 Mở đầu câu chuyện</h3>"Hôm qua mình suýt bị chủ trọ đuổi vì món này…"</div>
+  </div>
+  <div class="callout info">Hook gồm 3 lớp cùng lúc: <b>lời nói</b> + <b>chữ trên màn hình</b> + <b>hình ảnh</b>. Hãy yêu cầu Claude viết đủ cả ba.</div>
+</section>
+
+<section class="slide" data-part="Phần 3 · Hook & kịch bản">
+  <div class="kicker">Prompt</div>
+  <h2>10 hook cho một chủ đề, kèm lý do</h2>
+  <div class="cols c-2-1">
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Chủ đề video: "<span class="var">[chủ đề]</span>"
+
+Viết 10 hook khác nhau, mỗi hook dùng một dạng:
+câu hỏi, gây sốc, con số, gọi đúng người,
+bắt đầu từ kết quả, câu chuyện…
+
+Với mỗi hook, ghi:
+1. Lời nói (đọc dưới 3 giây, tối đa 12 chữ)
+2. Chữ trên màn hình (tối đa 6 chữ)
+3. Hình ảnh mở đầu
+4. Vì sao nó khiến người xem dừng lướt
+
+Sau đó chọn 3 hook mạnh nhất cho khán giả của mình.</div>
+    <div>
+      <div class="card info"><h3>Mẹo nâng cao</h3>
+        <ul class="small">
+          <li>Thử nghiệm A/B: đăng cùng nội dung với 2 hook khác nhau, cách nhau vài ngày</li>
+          <li>Lưu hook hiệu quả vào "Nhật ký bài học" trong Project</li>
+          <li>Yêu cầu "viết lại hook số 4, gắt hơn"</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 3 · Hook & kịch bản">
+  <div class="kicker">Khung xương</div>
+  <h2>Cấu trúc kịch bản theo độ dài</h2>
+  <div class="cols c3">
+    <div class="card acc"><h3>15 giây · ~40 chữ</h3>
+      <ul class="small"><li><b>0–3s:</b> Hook</li><li><b>3–12s:</b> Một ý chính duy nhất</li><li><b>12–15s:</b> Kết bất ngờ hoặc CTA</li></ul>
+      <p class="xs muted" style="margin-top:8px">Phù hợp: mẹo nhanh, meme, trend</p></div>
+    <div class="card acc"><h3>30 giây · ~80 chữ</h3>
+      <ul class="small"><li><b>0–3s:</b> Hook</li><li><b>3–8s:</b> Vấn đề / bối cảnh</li><li><b>8–25s:</b> 2–3 bước giải pháp</li><li><b>25–30s:</b> Kết quả + CTA</li></ul>
+      <p class="xs muted" style="margin-top:8px">Phù hợp: hướng dẫn, review ngắn</p></div>
+    <div class="card acc"><h3>60 giây · ~160 chữ</h3>
+      <ul class="small"><li><b>0–3s:</b> Hook</li><li><b>3–10s:</b> Hứa hẹn giá trị</li><li><b>10–50s:</b> Nội dung, có "hook phụ" mỗi 10–15s</li><li><b>50–60s:</b> Tổng kết + CTA</li></ul>
+      <p class="xs muted" style="margin-top:8px">Phù hợp: kể chuyện, giáo dục</p></div>
+  </div>
+  <div class="callout tip"><b>Hook phụ</b> là câu giữ chân giữa video, ví dụ "nhưng bước 3 mới là bí quyết…", để người xem không lướt đi.</div>
+</section>
+
+<section class="slide" data-part="Phần 3 · Hook & kịch bản">
+  <div class="kicker">Prompt chủ lực</div>
+  <h2>Kịch bản chi tiết theo từng giây</h2>
+  <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Viết kịch bản TikTok <span class="var">[30]</span> giây cho ý tưởng: "<span class="var">[tiêu đề]</span>"
+Dùng hook: "<span class="var">[hook đã chọn]</span>"
+
+Trình bày dạng bảng:
+| Thời gian | Lời thoại | Chữ trên màn hình | Hình ảnh / hành động | Âm thanh/hiệu ứng |
+
+Yêu cầu:
+- Tổng lời thoại khoảng <span class="var">[80]</span> chữ, văn nói tự nhiên, câu ngắn.
+- Có ít nhất 1 hook phụ ở giữa video.
+- Kết thúc bằng CTA phù hợp mục tiêu: <span class="var">[follow / bình luận / mua hàng]</span>.
+- Chữ trên màn hình tối đa 6 chữ mỗi cảnh.
+- Cuối cùng, liệt kê đạo cụ cần chuẩn bị.</div>
+  <div class="callout info">Cột <b>Hình ảnh / hành động</b> giúp bạn quay mà không cần nghĩ thêm. Cột <b>Chữ trên màn hình</b> dùng thẳng khi dựng trên CapCut.</div>
+</section>
+
+<section class="slide" data-part="Phần 3 · Hook & kịch bản">
+  <div class="kicker">Kết quả mẫu</div>
+  <h2>Ví dụ: kịch bản 30 giây "Mì gói 3 cấp độ"</h2>
+  <div style="display:flex;gap:28px;flex:1;min-height:0">
+    <div class="phone"><div class="screen">
+      <div class="time">0:00 / 0:30</div>
+      <div class="ost">Mì gói 5K vs 50K 🍜</div>
+      <p style="margin-top:14px;font-size:13px;opacity:.85">[Cận cảnh 3 tô mì xếp hàng ngang]</p>
+      <div class="side"><span></span>❤ 12K<span></span>💬 340<span></span>↗</div>
+      <div class="cap"><b>@bep_nha_minh</b><br>Cấp 3 mới là chân ái 😭 #monngon #sinhvien #mitom</div>
+    </div></div>
+    <table class="script" style="flex:1;font-size:15.5px;align-self:flex-start">
+      <tr><th>Giây</th><th>Lời thoại</th><th>Chữ màn hình</th><th>Hình ảnh</th></tr>
+      <tr><td>0–3</td><td>Cùng một gói mì, nhưng 3 cấp độ khác nhau một trời một vực!</td><td>Mì gói 5K vs 50K</td><td>3 tô mì xếp hàng</td></tr>
+      <tr><td>3–10</td><td>Cấp 1: chuẩn sinh viên. Đập thêm quả trứng, xong!</td><td>Cấp 1 · 8K</td><td>Quay từ trên xuống</td></tr>
+      <tr><td>10–18</td><td>Cấp 2: thêm cải, xúc xích. Nhưng khoan, cấp 3 mới là đỉnh…</td><td>Cấp 2 · 20K</td><td>Thả topping, slow-mo</td></tr>
+      <tr><td>18–26</td><td>Cấp 3: nước dùng xương, trứng lòng đào, hành phi. Ăn như nhà hàng!</td><td>Cấp 3 · 50K</td><td>Cận cảnh sợi mì</td></tr>
+      <tr><td>26–30</td><td>Bạn chọn cấp mấy? Comment cho mình biết nha!</td><td>Cấp mấy? 👇</td><td>Nhìn camera, chỉ xuống</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 3 · Hook & kịch bản">
+  <div class="kicker">Nghe như người thật</div>
+  <h2>Viết lại cho tự nhiên, đúng giọng của bạn</h2>
+  <div class="cols c2">
+    <div class="card bad"><h3>Trước: văn viết, "mùi AI"</h3>
+      <p class="small">"Trong video ngày hôm nay, chúng ta sẽ cùng nhau khám phá một công thức nấu mì vô cùng đơn giản nhưng không kém phần hấp dẫn, giúp bạn tiết kiệm chi phí một cách hiệu quả."</p></div>
+    <div class="card ok"><h3>Sau: văn nói, có cá tính</h3>
+      <p class="small">"Có 10 phút với 20 nghìn? Làm ngay tô mì này. Rẻ mà ngon thiệt sự luôn!"</p></div>
+  </div>
+  <div class="prompt" style="margin-top:20px"><span class="label">PROMPT</span><button class="copy">Copy</button>Viết lại lời thoại theo văn nói của người Việt <span class="var">[20–25 tuổi, miền Nam]</span>:
+- Câu ngắn, tối đa 12 chữ mỗi câu. Bỏ các cụm "vô cùng", "không kém phần", "cùng nhau khám phá".
+- Thêm 1–2 từ cảm thán tự nhiên. Đọc to lên phải thấy giống mình đang nói chuyện với bạn.</div>
+</section>
+
+<section class="slide" data-part="Phần 3 · Hook & kịch bản">
+  <div class="kicker">Làm việc nhiều lượt</div>
+  <h2>Lặp và tinh chỉnh: những câu lệnh "sửa nhanh"</h2>
+  <div class="cols c2">
+    <div>
+      <h3>Câu lệnh tinh chỉnh hay dùng</h3>
+      <div>
+        <span class="pill">"Ngắn lại còn 15 giây"</span>
+        <span class="pill">"Hài hơn, thêm một câu tự giễu"</span>
+        <span class="pill">"Thêm twist ở cuối"</span>
+        <span class="pill">"Hook gắt hơn"</span>
+        <span class="pill">"Bớt giọng quảng cáo"</span>
+        <span class="pill">"Viết 3 phiên bản CTA khác"</span>
+        <span class="pill">"Đổi sang góc nhìn người trong cuộc"</span>
+        <span class="pill">"Giữ nguyên ý, đổi cách mở đầu"</span>
+      </div>
+      <div class="callout tip">Sửa <b>một yếu tố mỗi lượt</b> để biết thay đổi nào tạo khác biệt.</div>
+    </div>
+    <div>
+      <h3>Nhờ Claude tự phản biện</h3>
+      <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Đóng vai một người xem 22 tuổi đang lướt
+TikTok lúc 11 giờ đêm. Đọc kịch bản trên
+và cho biết:
+1. Ở giây nào bạn có thể lướt đi? Vì sao?
+2. Câu nào nghe giả, giống quảng cáo?
+3. Bạn có muốn bình luận không? Về gì?
+Sau đó đề xuất bản sửa.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 3 · Hook & kịch bản">
+  <div class="kicker">Thực hành · 15 phút</div>
+  <h2>Bài tập 1: kịch bản 30 giây cho kênh của bạn</h2>
+  <div class="cols c-2-1">
+    <div class="card acc">
+      <ol>
+        <li>Tạo Project, dán phần hướng dẫn và hồ sơ kênh của bạn <span class="muted small">(3 phút)</span></li>
+        <li>Xin 30 ý tưởng, chọn 1 ý tưởng bạn thích nhất <span class="muted small">(3 phút)</span></li>
+        <li>Xin 10 hook, chọn 1 <span class="muted small">(2 phút)</span></li>
+        <li>Xin kịch bản dạng bảng 30 giây <span class="muted small">(2 phút)</span></li>
+        <li>Tinh chỉnh ít nhất 2 lượt, rồi tự đọc to bấm giờ <span class="muted small">(5 phút)</span></li>
+      </ol>
+    </div>
+    <div>
+      <div class="card ok"><h3>Tiêu chí đạt</h3>
+        <ul class="small check">
+          <li>Hook dưới 3 giây, có chữ trên màn hình</li>
+          <li>Đọc to vừa 30 giây (±3s)</li>
+          <li>Nghe như bạn đang nói, không như đọc văn</li>
+          <li>Có hook phụ và CTA</li>
+        </ul></div>
+      <div class="callout info">Chia sẻ kịch bản với bạn bên cạnh để góp ý chéo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PHẦN 4 ============ -->
+<section class="slide chapter" data-part="Phần 4">
+  <div class="kicker">Phần 4</div>
+  <h1>Quay &amp; dựng:<br>từ kịch bản ra thước phim</h1>
+  <p>Claude lên kế hoạch quay và chuẩn bị chữ; bạn cầm máy, CapCut/Canva lo phần dựng.</p>
+</section>
+
+<section class="slide" data-part="Phần 4 · Quay & dựng">
+  <div class="kicker">Kế hoạch quay</div>
+  <h2>Từ kịch bản ra shot list và storyboard</h2>
+  <div class="cols c-1-2">
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Từ kịch bản trên, lập shot list
+dạng bảng:
+| Cảnh | Góc máy | Khung hình |
+| Hành động | Thời lượng | Ghi chú |
+
+Gộp các cảnh quay cùng vị trí
+để mình quay liền một lượt.
+Đánh dấu cảnh cần quay
+slow-mo hoặc cận cảnh.</div>
+    <table style="font-size:15.5px;align-self:flex-start">
+      <tr><th>Cảnh</th><th>Góc máy</th><th>Khung</th><th>Hành động</th><th>Giây</th></tr>
+      <tr><td>1</td><td>Từ trên xuống</td><td>Toàn</td><td>3 tô mì xếp hàng</td><td>3</td></tr>
+      <tr><td>2</td><td>Từ trên xuống</td><td>Trung</td><td>Đập trứng vào nồi</td><td>4</td></tr>
+      <tr><td>3</td><td>Chéo 45°</td><td>Cận</td><td>Thả topping (slow-mo)</td><td>5</td></tr>
+      <tr><td>4</td><td>Ngang tầm mắt</td><td>Cận</td><td>Gắp sợi mì, hơi bốc lên</td><td>4</td></tr>
+      <tr><td>5</td><td>Selfie</td><td>Trung</td><td>Nói CTA, chỉ xuống</td><td>4</td></tr>
+    </table>
+  </div>
+  <div class="callout tip">Mẹo: hỏi thêm <i>"Vẽ storyboard bằng mô tả từng khung hình"</i> để hình dung trước khi quay.</div>
+</section>
+
+<section class="slide" data-part="Phần 4 · Quay & dựng">
+  <div class="kicker">Quay bằng điện thoại</div>
+  <h2>B-roll, góc máy, ánh sáng: hỏi Claude như hỏi đạo diễn</h2>
+  <div class="cols c3">
+    <div class="card info"><h3>🎞 B-roll</h3>
+      <p class="small">"Gợi ý 10 cảnh B-roll cho video về <i>[chủ đề]</i>, quay được trong phòng trọ bằng điện thoại."</p></div>
+    <div class="card info"><h3>📐 Góc máy</h3>
+      <p class="small">"Với cảnh <i>[mô tả]</i>, nên đặt điện thoại ở đâu? Cần giá đỡ không? Có cách nào làm khi không có giá đỡ?"</p></div>
+    <div class="card info"><h3>💡 Ánh sáng</h3>
+      <p class="small">"Phòng mình chỉ có một cửa sổ và một đèn trần. Bố trí thế nào để quay buổi tối không bị tối, không bóng gắt?"</p></div>
+  </div>
+  <div class="callout tip"><b>Tải ảnh lên:</b> chụp góc quay hoặc phòng của bạn rồi hỏi "Mình nên quay ở góc nào trong ảnh này?" Claude đọc được ảnh và góp ý cụ thể.</div>
+</section>
+
+<section class="slide" data-part="Phần 4 · Quay & dựng">
+  <div class="kicker">Âm thanh &amp; chữ</div>
+  <h2>Lời thoại lồng tiếng và phụ đề</h2>
+  <div class="cols c2">
+    <div>
+      <h3>Claude chuẩn bị</h3>
+      <ul class="small">
+        <li><b>Bản đọc lồng tiếng:</b> lời thoại có đánh dấu ngắt nghỉ, nhấn giọng</li>
+        <li><b>File phụ đề:</b> chia câu ngắn theo từng dòng (tối đa khoảng 7 chữ)</li>
+        <li><b>Chữ trên màn hình:</b> danh sách theo thứ tự cảnh</li>
+        <li><b>Gợi ý không khí nhạc nền</b> (vui, hồi hộp, chill)</li>
+      </ul>
+      <h3 style="margin-top:14px">Công cụ khác thực hiện</h3>
+      <ul class="small">
+        <li>Bạn tự thu âm, hoặc dùng tính năng chuyển văn bản thành giọng nói (TTS) trong CapCut / công cụ TTS</li>
+        <li>CapCut tự tạo phụ đề, sau đó bạn đối chiếu với bản của Claude</li>
+        <li>Nhạc: chọn trong thư viện âm thanh của TikTok/CapCut</li>
+      </ul>
+    </div>
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Chuyển lời thoại trên thành bản đọc
+lồng tiếng:
+- Dùng "/" cho chỗ ngắt ngắn,
+  "//" cho chỗ ngắt dài
+- IN HOA từ cần nhấn giọng
+- Ghi chú cảm xúc trong [ngoặc vuông]
+
+Sau đó tách thành các dòng phụ đề,
+mỗi dòng tối đa 7 chữ.</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 4 · Quay & dựng">
+  <div class="kicker">Quy trình mẫu</div>
+  <h2>Ghép Claude với Canva và CapCut</h2>
+  <div class="flow">
+    <div class="step"><b>Claude</b>Kịch bản, shot list, chữ màn hình, phụ đề<br><span class="who cl">~20 phút</span></div><div class="arrow">→</div>
+    <div class="step"><b>Điện thoại</b>Quay theo shot list, gộp cảnh cùng vị trí<br><span class="who you">~45 phút</span></div><div class="arrow">→</div>
+    <div class="step"><b>CapCut</b>Cắt ghép, chèn chữ, phụ đề, nhạc<br><span class="who you">~40 phút</span></div><div class="arrow">→</div>
+    <div class="step"><b>Canva</b>Ảnh bìa (cover), chữ tiêu đề<br><span class="who you">~10 phút</span></div><div class="arrow">→</div>
+    <div class="step"><b>Claude</b>Caption, hashtag, giờ đăng<br><span class="who cl">~5 phút</span></div>
+  </div>
+  <div class="cols c2" style="margin-top:16px;flex:none">
+    <div class="card"><h3>Claude hỗ trợ khi dựng</h3>
+      <ul class="small"><li>"Video đang dài 42s, nên cắt cảnh nào để còn 30s?"</li><li>"Gợi ý 5 chữ tiêu đề cho ảnh bìa, tối đa 5 chữ"</li><li>"Màu chữ nào dễ đọc trên nền bếp màu gỗ?"</li></ul></div>
+    <div class="callout info" style="margin:0"><b>Lưu ý:</b> thời gian trên chỉ là ước lượng cho video 30s. Khi đã quen, nhiều creator quay và dựng theo lô 3–5 video trong một buổi.</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 4 · Quay & dựng">
+  <div class="kicker">Trước khi bấm quay</div>
+  <h2>Checklist trước khi quay</h2>
+  <div class="cols c3">
+    <div class="card"><h3>📝 Kịch bản</h3>
+      <ul class="small check"><li>Đã đọc to và bấm giờ</li><li>Hook dưới 3 giây</li><li>Đã in hoặc mở bản teleprompter</li><li>Có CTA rõ ràng</li></ul></div>
+    <div class="card"><h3>🎥 Thiết bị</h3>
+      <ul class="small check"><li>Lau ống kính</li><li>Quay dọc 9:16, 1080p trở lên</li><li>Đủ pin, đủ bộ nhớ</li><li>Bật chế độ máy bay</li></ul></div>
+    <div class="card"><h3>🏠 Bối cảnh</h3>
+      <ul class="small check"><li>Ánh sáng chiếu vào mặt/món</li><li>Nền gọn gàng</li><li>Đạo cụ đủ theo danh sách</li><li>Phòng yên tĩnh (nếu thu tiếng)</li></ul></div>
+  </div>
+  <div class="callout tip">Nhờ Claude: <i>"Tạo checklist quay riêng cho kịch bản này, bao gồm đạo cụ và thứ tự quay."</i></div>
+</section>
+
+<!-- ============ PHẦN 5 ============ -->
+<section class="slide chapter" data-part="Phần 5">
+  <div class="kicker">Phần 5</div>
+  <h1>Đăng &amp; tối ưu:<br>học từ mỗi video</h1>
+  <p>Caption, lịch đăng, đọc số liệu và bình luận, rồi biến chúng thành ý tưởng cho video tiếp theo.</p>
+</section>
+
+<section class="slide" data-part="Phần 5 · Đăng & tối ưu">
+  <div class="kicker">Prompt</div>
+  <h2>Caption, CTA và hashtag</h2>
+  <div class="cols c2">
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Viết 3 phương án caption cho video trên:
+- Dòng đầu là câu gây tò mò hoặc đặt câu hỏi
+  (không lặp lại hook)
+- Tổng dưới 150 ký tự, có 1–2 emoji
+- Kết bằng câu hỏi khuyến khích bình luận
+
+Gợi ý 5–8 hashtag, chia 3 nhóm:
+rộng (#ẩmthực), ngách (#nauanchosinhvien),
+riêng của kênh (#bepnhaminh).</div>
+    <div>
+      <div class="card ok"><h3>Ví dụ kết quả</h3>
+        <p class="small">"Tô mì 50K này có đáng không? 🤔 Cấp 3 làm mình bất ngờ thật sự. Bạn chọn cấp mấy?"</p>
+        <p class="small muted">#monngon #mitom #nauanchosinhvien #anre #bepnhaminh</p></div>
+      <div class="callout warn">Claude <b>không biết</b> hashtag nào đang hot hôm nay. Hãy gõ thử hashtag trên thanh tìm kiếm TikTok để xem lượt xem và mức độ cạnh tranh trước khi dùng.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 5 · Đăng & tối ưu">
+  <div class="kicker">Đều đặn quan trọng hơn hoàn hảo</div>
+  <h2>Lịch đăng 2 tuần</h2>
+  <div class="cols c-2-1">
+    <table style="font-size:15.5px;align-self:flex-start">
+      <tr><th>Ngày</th><th>Trụ cột</th><th>Video</th><th>Trạng thái</th></tr>
+      <tr><td>T2</td><td>Hướng dẫn</td><td>Mì gói 3 cấp độ</td><td>Đã quay</td></tr>
+      <tr><td>T4</td><td>Mẹo</td><td>Rau tươi 1 tuần</td><td>Kịch bản</td></tr>
+      <tr><td>T6</td><td>Thử thách</td><td>300K/7 ngày · Tập 1</td><td>Ý tưởng</td></tr>
+      <tr><td>CN</td><td>Hậu trường</td><td>Đi chợ cùng mình</td><td>Ý tưởng</td></tr>
+      <tr><td>T2</td><td>Thử thách</td><td>300K/7 ngày · Tập 2</td><td>Ý tưởng</td></tr>
+      <tr><td>T4</td><td>Phản hồi</td><td>Trả lời comment hot</td><td>Chờ</td></tr>
+      <tr><td>…</td><td>…</td><td>…</td><td></td></tr>
+    </table>
+    <div>
+      <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Lập lịch đăng 2 tuần, <span class="var">[4]</span>
+video/tuần, từ top ý tưởng đã
+chấm điểm. Cân bằng các trụ cột,
+xếp series liên tiếp.
+Dạng bảng: Ngày | Trụ cột |
+Video | Việc cần chuẩn bị.</div>
+      <div class="callout info">Giờ đăng tốt nhất: xem mục <b>Followers</b> trong TikTok Analytics để biết lúc khán giả của bạn hoạt động nhiều nhất.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 5 · Đăng & tối ưu">
+  <div class="kicker">Đọc số liệu</div>
+  <h2>Tải ảnh chụp analytics lên để Claude phân tích</h2>
+  <div class="cols c2">
+    <div>
+      <h3>Chụp những màn hình nào?</h3>
+      <ul class="small">
+        <li><b>Overview</b> của từng video: lượt xem, thời gian xem trung bình, tỷ lệ xem hết</li>
+        <li><b>Biểu đồ giữ chân</b> (retention): người xem rời đi ở giây nào</li>
+        <li><b>Nguồn lưu lượng</b>: For You, hồ sơ, tìm kiếm</li>
+        <li>So sánh <b>3–5 video</b> cùng lúc để thấy quy luật</li>
+      </ul>
+      <div class="callout warn">Che hoặc cắt bỏ thông tin cá nhân (email, số điện thoại, doanh thu nhạy cảm) trước khi tải lên.</div>
+    </div>
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Mình gửi ảnh analytics của 4 video gần nhất,
+kèm kịch bản của từng video.
+
+1. Video nào giữ chân người xem tốt nhất? Vì sao?
+2. Ở mỗi video, người xem rời đi ở giây nào?
+   Đối chiếu với kịch bản: lúc đó đang nói gì?
+3. Rút ra 3 bài học cụ thể cho video tiếp theo.
+4. Viết các bài học dưới dạng gạch đầu dòng
+   để mình lưu vào "Nhật ký bài học".</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 5 · Đăng & tối ưu">
+  <div class="kicker">Mỏ vàng ý tưởng</div>
+  <h2>Đọc bình luận, lên ý tưởng video trả lời</h2>
+  <div class="cols c2">
+    <div>
+      <p>Bình luận cho biết <b>khán giả thực sự muốn gì</b>. TikTok còn có tính năng trả lời bình luận bằng video, giúp kéo người cũ quay lại.</p>
+      <div class="card"><h3>Claude giúp bạn</h3>
+        <ul class="small">
+          <li>Nhóm bình luận theo chủ đề: câu hỏi, khen, chê, gợi ý</li>
+          <li>Tìm câu hỏi lặp lại nhiều lần, đó là ý tưởng video tiếp theo</li>
+          <li>Soạn câu trả lời ngắn, đúng giọng kênh</li>
+          <li>Gợi ý cách xử lý bình luận tiêu cực một cách khéo léo</li>
+        </ul></div>
+    </div>
+    <div class="prompt"><span class="label">PROMPT</span><button class="copy">Copy</button>Đây là <span class="var">[ảnh chụp / danh sách]</span>
+bình luận của video "<span class="var">[tên]</span>".
+
+1. Nhóm bình luận theo chủ đề, đếm số lượng.
+2. Chọn 3 bình luận đáng làm video trả lời
+   nhất. Với mỗi cái, viết hook 1 câu.
+3. Soạn trả lời ngắn cho 5 bình luận còn lại,
+   giọng vui, thân thiện.</div>
+  </div>
+</section>
+
+<section class="slide" data-part="Phần 5 · Đăng & tối ưu">
+  <div class="kicker">Làm một lần, dùng nhiều lần</div>
+  <h2>Tái sử dụng: 1 video thành nhiều nội dung</h2>
+  <div class="cols c4" style="flex:none">
+    <div class="card acc"><h3>📸 Carousel ảnh</h3><p class="small">Chuyển các bước thành 5–7 slide ảnh có chữ</p></div>
+    <div class="card acc"><h3>✂️ Video ngắn hơn</h3><p class="small">Cắt bản 15s chỉ giữ cao trào</p></div>
+    <div class="card acc"><h3>🔁 Phiên bản mới</h3><p class="small">Cùng nội dung, đổi hook hoặc góc nhìn</p></div>
+    <div class="card acc"><h3>🌐 Nền tảng khác</h3><p class="small">Reels, Shorts, Facebook, kèm caption riêng</p></div>
+  </div>
+  <div class="prompt" style="margin-top:22px"><span class="label">PROMPT</span><button class="copy">Copy</button>Từ kịch bản video "<span class="var">[tên]</span>" (đạt <span class="var">[số]</span> lượt xem), hãy tạo:
+1. Nội dung carousel 6 slide (tiêu đề + 1 câu mỗi slide)
+2. Kịch bản rút gọn 15 giây chỉ giữ phần hấp dẫn nhất
+3. 3 hook mới để đăng lại phiên bản khác sau 2 tuần
+4. Caption riêng cho Instagram Reels và YouTube Shorts</div>
+</section>
+
+<!-- ============ KẾT ============ -->
+<section class="slide" data-part="Kết">
+  <div class="kicker">Dùng AI có trách nhiệm</div>
+  <h2>Những lưu ý quan trọng</h2>
+  <div class="cols c2">
+    <div class="card info"><h3>🔍 Kiểm tra thông tin</h3><p class="small">Claude có thể sai về số liệu, giá cả, kiến thức sức khỏe hay pháp luật. Kiểm chứng mọi thông tin trước khi nói trên video.</p></div>
+    <div class="card info"><h3>©️ Bản quyền</h3><p class="small">Nhạc, hình ảnh, đoạn phim của người khác cần được phép. Ưu tiên thư viện âm thanh có sẵn của TikTok/CapCut.</p></div>
+    <div class="card info"><h3>🏷 Chính sách nội dung AI</h3><p class="small">TikTok yêu cầu gắn nhãn nội dung do AI tạo nếu hình ảnh, âm thanh trông như thật. Kịch bản do Claude hỗ trợ vẫn phải tuân thủ nguyên tắc cộng đồng và quy định quảng cáo.</p></div>
+    <div class="card info"><h3>🎭 Giữ chất riêng</h3><p class="small">Khán giả theo dõi <b>bạn</b>, không theo dõi AI. Thêm trải nghiệm thật, ý kiến thật, lỗi đáng yêu thật. Claude giúp bạn làm nhanh hơn, không thay thế con người bạn.</p></div>
+  </div>
+  <div class="callout warn">Không đưa vào Claude thông tin bí mật của khách hàng hay đối tác, hoặc dữ liệu cá nhân của người khác.</div>
+</section>
+
+<section class="slide" data-part="Kết">
+  <div class="kicker">Bài tập cuối khóa</div>
+  <h2>Kế hoạch và kịch bản 5 video</h2>
+  <div class="cols c-2-1">
+    <div class="card acc">
+      <h3>Yêu cầu nộp</h3>
+      <ol class="small">
+        <li><b>Project</b> hoàn chỉnh: hồ sơ kênh, khán giả, giọng điệu, hướng dẫn</li>
+        <li><b>5 trụ cột nội dung</b> và lý do chọn</li>
+        <li><b>Bảng 30 ý tưởng</b> đã chấm điểm</li>
+        <li><b>5 kịch bản</b> dạng bảng (ít nhất 1 series 3 tập)</li>
+        <li><b>Shot list</b> cho 1 video, quay và đăng thử</li>
+        <li><b>Caption, hashtag</b> và lịch đăng 2 tuần</li>
+        <li>Sau 7 ngày: <b>phân tích analytics</b> và 3 bài học</li>
+      </ol>
+    </div>
+    <div>
+      <div class="card ok"><h3>Cách chấm</h3>
+        <ul class="small">
+          <li>Kịch bản nghe tự nhiên, đúng giọng: 30%</li>
+          <li>Hook và cấu trúc: 30%</li>
+          <li>Tính khả thi khi quay: 20%</li>
+          <li>Chất lượng phân tích và bài học: 20%</li>
+        </ul></div>
+      <div class="callout info">Nộp kèm <b>đoạn chat tinh chỉnh</b> để thấy quá trình bạn làm việc với Claude.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="Kết">
+  <div class="kicker">Tóm tắt</div>
+  <h2>Thư viện prompt mang về</h2>
+  <table style="font-size:16px">
+    <tr><th>Bước</th><th>Prompt</th><th>Kết quả</th></tr>
+    <tr><td>Chuẩn bị</td><td>Hướng dẫn "trợ lý nội dung" cho Project</td><td>Claude hiểu kênh, hỏi lại khi thiếu thông tin</td></tr>
+    <tr><td>Ý tưởng</td><td>5 trụ cột · 30 ý tưởng · series · chấm điểm · chuyển thể trend</td><td>Kho ý tưởng đã xếp hạng</td></tr>
+    <tr><td>Hook</td><td>10 hook đủ 3 lớp, kèm lý do</td><td>3 hook mạnh nhất để chọn</td></tr>
+    <tr><td>Kịch bản</td><td>Kịch bản bảng theo giây · viết lại văn nói · người xem phản biện</td><td>Kịch bản sẵn sàng quay</td></tr>
+    <tr><td>Quay &amp; dựng</td><td>Shot list · B-roll/ánh sáng · bản đọc lồng tiếng và phụ đề</td><td>Kế hoạch quay, chữ cho CapCut</td></tr>
+    <tr><td>Đăng</td><td>Caption + hashtag 3 nhóm · lịch 2 tuần</td><td>Bài đăng và lịch đều đặn</td></tr>
+    <tr><td>Tối ưu</td><td>Phân tích analytics · nhóm bình luận · tái sử dụng</td><td>Bài học và ý tưởng mới</td></tr>
+  </table>
+  <div class="callout tip" style="font-size:20px"><b>Nhớ:</b> Claude viết bản nháp, bạn tạo nên linh hồn. Bắt đầu ngay hôm nay với <b>một</b> video. 🚀</div>
+</section>
+
+</div>
+<div id="count"></div>
+<div id="hint">← → để chuyển slide · F: toàn màn hình</div>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const bar = document.getElementById('bar');
+  const count = document.getElementById('count');
+  let i = 0;
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle('active', k === i));
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function fromHash() {
+    const n = parseInt(location.hash.slice(1), 10);
+    show(isNaN(n) ? 0 : n - 1);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, .prompt')) return;
+    show(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1);
+  });
+
+  document.querySelectorAll('.copy').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const box = btn.parentElement.cloneNode(true);
+      box.querySelectorAll('.copy, .label').forEach((x) => x.remove());
+      const text = box.textContent.trim();
+      const done = () => { btn.textContent = 'Đã copy ✓'; setTimeout(() => (btn.textContent = 'Copy'), 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
+    });
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', fromHash);
+  fit();
+  fromHash();
+  setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 5000);
+})();
+</script>
+</body>
+</html>
