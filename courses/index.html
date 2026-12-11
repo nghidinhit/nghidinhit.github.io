@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khóa học · Nguyễn Đình Nghị</title>
+  <meta name="description" content="Khóa học và tài liệu về Claude, AI Agent và ứng dụng AI do Nguyễn Đình Nghị biên soạn.">
+  <link rel="icon" href="https://avatars.githubusercontent.com/u/26525609?s=64&v=4">
+  <style>
+    :root { --bg:#f7f8fc; --card:#fff; --text:#1d2433; --muted:#5d6680; --line:#e3e6ef; --accent:#3b5bdb; --accent-soft:#e7ecff;
+            --shadow:0 1px 2px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.06); }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0f131c; --card:#171c28; --text:#e6e9f2; --muted:#9aa3ba; --line:#262d3d;
+            --accent:#8ea4ff; --accent-soft:#1f2843; --shadow:none; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+    a { color:var(--accent); text-decoration:none; }
+    .wrap { max-width:920px; margin:0 auto; padding:0 20px; }
+    nav { border-bottom:1px solid var(--line); }
+    nav .wrap { display:flex; align-items:center; justify-content:space-between; height:56px; }
+    nav .brand { font-weight:700; color:var(--text); }
+    header { padding:48px 0 12px; }
+    h1 { margin:0 0 8px; font-size:34px; line-height:1.2; }
+    .lead { margin:0; color:var(--muted); max-width:620px; }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin:24px 0 18px; }
+    .filters button { font:inherit; font-size:14px; font-weight:600; padding:6px 14px; border-radius:999px; cursor:pointer;
+                      border:1px solid var(--line); background:var(--card); color:var(--muted); }
+    .filters button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+    @media (prefers-color-scheme: dark) { .filters button.on { color:#0f131c; } }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; padding-bottom:48px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow);
+            display:flex; flex-direction:column; color:inherit; transition:transform .15s,border-color .15s; }
+    .card:hover { transform:translateY(-2px); border-color:var(--accent); }
+    .top { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+    .ic { font-size:30px; line-height:1; }
+    .card h3 { margin:0; font-size:17px; }
+    .chip { display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px;
+            background:var(--accent-soft); color:var(--accent); margin-right:6px; }
+    .card p { margin:8px 0 12px; color:var(--muted); font-size:15px; flex:1; }
+    .meta { font-size:13px; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap; }
+    .open { margin-top:12px; font-weight:700; font-size:15px; color:var(--accent); }
+    footer { padding:24px 0 40px; color:var(--muted); font-size:14px; text-align:center; border-top:1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <nav><div class="wrap"><a class="brand" href="/">← Đình Nghị</a><a href="/#contact">Liên hệ</a></div></nav>
+  <main class="wrap">
+    <header>
+      <h1>Khóa học &amp; tài liệu</h1>
+      <p class="lead">Slide và giáo trình về Claude, AI Agent và cách ứng dụng AI vào công việc. Bấm vào một khóa học để mở tài liệu.</p>
+    </header>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="list"><p class="lead">Đang tải…</p></div>
+  </main>
+  <footer>© <span id="y"></span> Nguyễn Đình Nghị</footer>
+  <script>
+  (function () {
+    document.getElementById('y').textContent = new Date().getFullYear();
+    var box = document.getElementById('list'), fb = document.getElementById('filters'), all = [], cur = 'Tất cả';
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+    function card(c) {
+      var href = /^https?:\/\//.test(c.file) ? c.file : encodeURI(c.file);
+      var chips = [c.type, c.level].filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('');
+      var tags = (c.tags || []).map(function (x) { return '<span>#' + esc(x) + '</span>'; }).join('');
+      return '<a class="card" href="' + esc(href) + '" target="_blank" rel="noopener"><div class="top"><span class="ic">' +
+        esc(c.icon || '📘') + '</span><h3>' + esc(c.title) + '</h3></div><div>' + chips + '</div><p>' + esc(c.desc) +
+        '</p><div class="meta">' + tags + '</div><div class="open">Mở tài liệu →</div></a>';
+    }
+    function render() {
+      var levels = ['Tất cả'].concat(all.map(function (c) { return c.level; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }));
+      fb.innerHTML = levels.length > 2 ? levels.map(function (l) {
+        return '<button class="' + (l === cur ? 'on' : '') + '" data-l="' + esc(l) + '">' + esc(l) + '</button>'; }).join('') : '';
+      var shown = all.filter(function (c) { return cur === 'Tất cả' || c.level === cur; });
+      box.innerHTML = shown.length ? shown.map(card).join('') : '<p class="lead">Chưa có tài liệu nào.</p>';
+    }
+    fb.addEventListener('click', function (e) { var l = e.target.getAttribute('data-l'); if (l) { cur = l; render(); } });
+    fetch('courses.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+      .then(function (list) { all = list; render(); })
+      .catch(function () { box.innerHTML = '<p class="lead">Không tải được danh sách khóa học.</p>'; });
+  })();
+  </script>
+</body>
+</html>
