@@ -1,0 +1,11 @@
+{%- assign p = include.post -%}
+{%- assign s = site.data.series | where: "id", p.series | first -%}
+<article class="item">
+  {%- if p.image %}<a class="thumb" href="{{ p.url }}" tabindex="-1" aria-hidden="true"><img src="{{ p.image }}" alt="" loading="lazy"></a>{% endif %}
+  <div>
+    <h2><a href="{{ p.url }}">{{ p.title | escape }}</a></h2>
+    <p class="meta"><time datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%d/%m/%Y" }}</time>{% if s %} · <a href="/lo-trinh/#{{ s.id }}">{{ s.stage }}: {{ s.title | escape }}</a>, bài {{ p.part }}{% endif %}</p>
+    <p>{{ p.description | escape }}</p>
+    {% include tags.html tags=p.tags %}
+  </div>
+</article>

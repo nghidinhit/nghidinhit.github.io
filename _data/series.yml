@@ -1,0 +1,37 @@
+# Lộ trình học. Thứ tự trong file này là thứ tự các chặng ở trang /lo-trinh/ và danh sách bên trái.
+# id: dùng trong front matter của bài (series: llm-agent)
+# next: các chặng nên học tiếp sau khi xong chặng này
+# course (không bắt buộc): tài liệu gốc trong thư mục courses/
+- id: claude-cho-nguoi-moi
+  stage: Chặng 1
+  title: Claude cho người mới
+  who: Mọi người, kể cả khi chưa từng dùng AI
+  goal: Hiểu AI làm được gì, đặt câu hỏi rõ, dùng các tính năng chính của Claude và biết tự kiểm chứng.
+  course: claude-tu-a-den-z-slides.html
+  next: [chatgpt-van-phong, tiktok-voi-claude, llm-agent]
+- id: chatgpt-van-phong
+  stage: Chặng 2A
+  title: ChatGPT cho dân văn phòng
+  who: Người làm việc với email, báo cáo, Excel
+  goal: Giao việc cho AI bằng công thức 5 thành phần, xử lý 8 việc văn phòng và giữ an toàn dữ liệu công ty.
+  course: chatgpt-cho-nguoi-moi-slides.html
+  next: [llm-agent]
+- id: tiktok-voi-claude
+  stage: Chặng 2B
+  title: Làm TikTok với Claude
+  who: Người làm nội dung, bán hàng, marketing
+  goal: Tự làm một video từ ý tưởng, kịch bản, shot list đến đọc số liệu để video sau tốt hơn.
+  course: claude-tiktok-slides.html
+  next: [llm-agent]
+- id: llm-agent
+  stage: Chặng 3
+  title: LLM hoạt động bên trong
+  who: Người muốn hiểu kỹ thuật, biết Python cơ bản
+  goal: Hiểu softmax, temperature và top-p qua một ví dụ tự chạy được.
+  next: [claude-managed-agents]
+- id: claude-managed-agents
+  stage: Chặng 4
+  title: Xây agent với Claude Managed Agents
+  who: Lập trình viên quen Python và gọi API
+  goal: Tự dựng một agent có tool, quyền, bí mật, tiêu chí nghiệm thu và trần chi phí.
+  course: claude-managed-agents-giao-trinh.html

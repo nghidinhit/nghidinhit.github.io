@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 300" width="740" height="300" role="img" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
+<title>Xác suất của từng từ khi T bằng 0,5; 1 và 2</title><style>.b{fill:#fff}.t{fill:#1d2433}.m{fill:#5d6680}.a{fill:#3b5bdb}.l{stroke:#c9cede}@media(prefers-color-scheme:dark){.b{fill:#171c28}.t{fill:#e6e9f2}.m{fill:#9aa3ba}.a{fill:#8ea4ff}.l{stroke:#3a4358}}</style>
+<rect class="b" width="740" height="300"/>
+<text class="t" x="70" y="36" font-size="17" font-weight="700">T = 0,5</text>
+<text class="t" x="60" y="74" font-size="15" text-anchor="end">đẹp</text>
+<path class="a" d="M70 58h98.9q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-98.9z"/>
+<text class="m" x="179.9" y="74" font-size="14">54,2%</text>
+<text class="t" x="60" y="111" font-size="15" text-anchor="end">nóng</text>
+<path class="a" d="M70 95h52.5q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-52.5z"/>
+<text class="m" x="133.5" y="111" font-size="14">29,7%</text>
+<text class="t" x="60" y="148" font-size="15" text-anchor="end">lạnh</text>
+<path class="a" d="M70 132h21.4q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-21.4z"/>
+<text class="m" x="102.4" y="148" font-size="14">13,4%</text>
+<text class="t" x="60" y="185" font-size="15" text-anchor="end">xanh</text>
+<path class="a" d="M70 169h2.1q2.1 0 2.1 2.1v17.8q0 2.1 -2.1 2.1h-2.1z"/>
+<text class="m" x="81.2" y="185" font-size="14">2,2%</text>
+<text class="t" x="60" y="222" font-size="15" text-anchor="end">buồn</text>
+<path class="a" d="M70 206h0.8q0.8 0 0.8 0.8v20.5q0 0.8 -0.8 0.8h-0.8z"/>
+<text class="m" x="78.5" y="222" font-size="14">0,5%</text>
+<text class="t" x="60" y="259" font-size="15" text-anchor="end">ngon</text>
+<path class="a" d="M70 243h0.8q0.8 0 0.8 0.8v20.5q0 0.8 -0.8 0.8h-0.8z"/>
+<text class="m" x="78.5" y="259" font-size="14">&lt;0,1%</text>
+<path class="l" d="M70 52V272"/>
+<text class="t" x="298" y="36" font-size="17" font-weight="700">T = 1</text>
+<path class="a" d="M298 58h70.3q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-70.3z"/>
+<text class="m" x="379.3" y="74" font-size="14">39,1%</text>
+<path class="a" d="M298 95h51.0q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-51.0z"/>
+<text class="m" x="360.0" y="111" font-size="14">29,0%</text>
+<path class="a" d="M298 132h32.9q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-32.9z"/>
+<text class="m" x="341.9" y="148" font-size="14">19,4%</text>
+<path class="a" d="M298 169h11.0q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-11.0z"/>
+<text class="m" x="320.0" y="185" font-size="14">7,9%</text>
+<path class="a" d="M298 206h3.7q3.7 0 3.7 3.7v14.6q0 3.7 -3.7 3.7h-3.7z"/>
+<text class="m" x="312.4" y="222" font-size="14">3,9%</text>
+<path class="a" d="M298 243h0.8q0.8 0 0.8 0.8v20.5q0 0.8 -0.8 0.8h-0.8z"/>
+<text class="m" x="306.5" y="259" font-size="14">0,7%</text>
+<path class="l" d="M298 52V272"/>
+<text class="t" x="526" y="36" font-size="17" font-weight="700">T = 2</text>
+<path class="a" d="M526 58h50.8q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-50.8z"/>
+<text class="m" x="587.8" y="74" font-size="14">28,8%</text>
+<path class="a" d="M526 95h43.2q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-43.2z"/>
+<text class="m" x="580.2" y="111" font-size="14">24,8%</text>
+<path class="a" d="M526 132h34.6q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-34.6z"/>
+<text class="m" x="571.6" y="148" font-size="14">20,3%</text>
+<path class="a" d="M526 169h20.6q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-20.6z"/>
+<text class="m" x="557.6" y="185" font-size="14">13,0%</text>
+<path class="a" d="M526 206h13.4q4.0 0 4.0 4.0v14.0q0 4.0 -4.0 4.0h-13.4z"/>
+<text class="m" x="550.4" y="222" font-size="14">9,1%</text>
+<path class="a" d="M526 243h3.7q3.7 0 3.7 3.7v14.6q0 3.7 -3.7 3.7h-3.7z"/>
+<text class="m" x="540.4" y="259" font-size="14">3,9%</text>
+<path class="l" d="M526 52V272"/>
+</svg>

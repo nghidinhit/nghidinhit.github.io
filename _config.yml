@@ -1,0 +1,43 @@
+title: Đình Nghị
+description: Blog về NLP, mô hình ngôn ngữ lớn (LLM), AI Agent và xử lý tiếng nói, viết bằng tiếng Việt.
+url: https://nghidinhit.github.io
+baseurl: ""
+lang: vi
+locale: vi_VN
+timezone: Asia/Ho_Chi_Minh
+author:
+  name: Nguyễn Đình Nghị
+  url: https://nghidinhit.github.io/
+logo: https://avatars.githubusercontent.com/u/26525609?v=4
+
+permalink: /blog/:title/
+markdown: kramdown
+highlighter: rouge
+excerpt_separator: ""
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+  - scope: { path: "", type: pages }
+    values: { layout: page }
+
+# Bình luận Giscus: lấy 4 giá trị này ở https://giscus.app/vi rồi điền vào.
+# Để trống repo_id thì phần bình luận được ẩn.
+giscus:
+  repo: nghidinhit/nghidinhit.github.io
+  repo_id: ""
+  category: ""
+  category_id: ""
+
+exclude:
+  - .idea
+  - README.md
+  - HUONG-DAN-VIET-BAI.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor

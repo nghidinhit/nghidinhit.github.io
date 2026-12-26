@@ -1,0 +1,29 @@
+---
+title: Lộ trình học
+description: Học AI theo từng chặng, từ người mới bắt đầu đến tự xây agent bằng Python.
+lead: Bắt đầu từ Chặng 1. Sau đó chọn 2A hoặc 2B theo công việc của bạn, hoặc đi thẳng tới Chặng 3 nếu bạn quan tâm đến kỹ thuật.
+---
+<p class="resume" id="resume" hidden></p>
+{% for s in site.data.series %}
+{%- assign ps = site.posts | where: "series", s.id | sort: "part" %}
+{%- if ps.size > 0 %}
+{%- assign total = 0 %}
+{%- for p in ps %}{% assign m = p.content | strip_html | number_of_words | divided_by: 220 | plus: 1 %}{% assign total = total | plus: m %}{% endfor %}
+<section class="group stage" id="{{ s.id }}">
+  <h2>{{ s.stage }}: {{ s.title | escape }}</h2>
+  <p class="meta">{{ ps.size }} bài · khoảng {{ total }} phút đọc<span class="progress"></span></p>
+  <dl>
+    <dt>Dành cho</dt><dd>{{ s.who | escape }}</dd>
+    <dt>Học xong</dt><dd>{{ s.goal | escape }}</dd>
+  </dl>
+  <ol class="lessons">
+    {%- for p in ps %}
+    {%- assign m = p.content | strip_html | number_of_words | divided_by: 220 | plus: 1 %}
+    <li data-url="{{ p.url }}"><a href="{{ p.url }}">Bài {{ p.part }}: {{ p.title | escape }}</a><p>{{ p.description | escape }}</p><span class="mins">{{ m }} phút</span></li>
+    {%- endfor %}
+  </ol>
+  {%- if s.course %}<p class="meta"><a href="/courses/{{ s.course }}">Xem tài liệu khóa học gốc</a></p>{% endif %}
+</section>
+{%- endif %}
+{% endfor %}
+<p class="meta">Các bài đã học được ghi nhớ trên trình duyệt này, không gửi đi đâu.</p>

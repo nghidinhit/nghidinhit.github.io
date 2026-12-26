@@ -1,0 +1,51 @@
+---
+layout: default
+---
+{%- assign words = content | strip_html | number_of_words %}
+{%- assign s = site.data.series | where: "id", page.series | first %}
+{%- assign inset = site.posts | where: "series", page.series %}{% assign total = inset.size %}
+{%- assign mins = words | divided_by: 220 | plus: 1 %}
+<div class="cols has-toc">
+  {% include sidebar.html %}
+  <main id="main">
+    <article>
+      <h1>{% if page.part %}Bài {{ page.part }}: {% endif %}{{ page.title | escape }}</h1>
+      <p class="meta"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%d/%m/%Y" }}</time> · {{ mins }} phút đọc{% if s %} · <a href="/lo-trinh/#{{ s.id }}">{{ s.stage }}: {{ s.title | escape }}</a>, bài {{ page.part }}/{{ total }}{% endif %}</p>
+      {% include tags.html tags=page.tags %}
+      <div class="post">{{ content }}</div>
+      {%- if s.course %}<p class="source">Bài này được viết lại từ tài liệu khóa học của mình. <a href="/courses/{{ s.course }}">Xem tài liệu gốc</a></p>{% endif %}
+      {%- if s %}<p class="finish"><button type="button" id="done" data-url="{{ page.url }}" aria-pressed="false">Đánh dấu đã học</button></p>{% endif %}
+    </article>
+    {%- comment %} Trong một chuỗi, bài trước/sau đi theo số thứ tự; bài lẻ đi theo ngày đăng. {% endcomment %}
+    {%- assign prev = nil %}{% assign next = nil %}
+    {%- if page.series %}
+      {%- assign ps = site.posts | where: "series", page.series | sort: "part" %}
+      {%- for p in ps %}
+        {%- if p.part < page.part %}{% assign prev = p %}{% endif %}
+        {%- if p.part > page.part and next == nil %}{% assign next = p %}{% endif %}
+      {%- endfor %}
+    {%- else %}
+      {%- assign prev = page.previous %}{% assign next = page.next %}
+    {%- endif %}
+    {%- if prev or next %}
+    <nav class="pager" aria-label="Bài trước và bài sau">
+      {% if prev %}<a rel="prev" href="{{ prev.url }}"><small>← Bài trước</small>{{ prev.title | escape }}</a>{% endif %}
+      {% if next %}<a rel="next" class="next" href="{{ next.url }}"><small>Bài sau →</small>{{ next.title | escape }}</a>{% endif %}
+    </nav>
+    {%- endif %}
+    {%- if s and next == nil and s.next %}
+    <section class="onward">
+      <h2>Bạn đã đến cuối {{ s.stage }}. Học gì tiếp?</h2>
+      <ul class="rows found">
+        {%- for id in s.next %}
+        {%- assign n = site.data.series | where: "id", id | first %}
+        {%- assign first = site.posts | where: "series", id | sort: "part" | first %}
+        <li><a href="{{ first.url }}">{{ n.stage }}: {{ n.title | escape }}</a><p>{{ n.who | escape }}</p></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endif %}
+    {% include giscus.html %}
+  </main>
+  <aside class="toc" id="toc" hidden><details open><summary>Mục lục</summary><ol></ol></details></aside>
+</div>

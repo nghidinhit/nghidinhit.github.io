@@ -1,0 +1,27 @@
+<details class="side" open>
+  <summary>Danh sách bài</summary>
+  {%- for s in site.data.series %}
+  {%- assign ps = site.posts | where: "series", s.id | sort: "part" %}
+  {%- if ps.size > 0 %}
+  <details class="set"{% if page.series == s.id %} open{% endif %}>
+    <summary>{{ s.stage }}: {{ s.title | escape }} <span>({{ ps.size }})</span></summary>
+    <ol>
+      {%- for p in ps %}
+      <li data-url="{{ p.url }}"><a href="{{ p.url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.part }}. {{ p.title | escape }}</a></li>
+      {%- endfor %}
+    </ol>
+  </details>
+  {%- endif %}
+  {%- endfor %}
+  {%- assign others = site.posts | where_exp: "p", "p.series == nil" %}
+  {%- if others.size > 0 %}
+  <details class="set"{% if page.layout == "post" and page.series == nil %} open{% endif %}>
+    <summary>Bài khác</summary>
+    <ol>
+      {%- for p in others limit: 15 %}
+      <li><a href="{{ p.url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.title | escape }}</a></li>
+      {%- endfor %}
+    </ol>
+  </details>
+  {%- endif %}
+</details>

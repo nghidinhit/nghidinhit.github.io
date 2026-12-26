@@ -1,0 +1,16 @@
+<a class="skip" href="#main">Tới nội dung chính</a>
+<nav class="site-nav" aria-label="Menu chính">
+  <div class="bar">
+    <a class="brand" href="/">Đình Nghị</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <ul id="menu">
+      {%- assign u = page.url %}
+      <li><a href="/lo-trinh/"{% if u == '/lo-trinh/' %} class="on"{% endif %}>Lộ trình</a></li>
+      <li><a href="/blog/"{% if u contains '/blog/' %} class="on"{% endif %}>Blog</a></li>
+      <li><a href="/tags/"{% if u == '/tags/' %} class="on"{% endif %}>Chủ đề</a></li>
+      <li><a href="/archive/"{% if u == '/archive/' %} class="on"{% endif %}>Lưu trữ</a></li>
+      <li><a href="/courses/">Khóa học</a></li>
+      <li><a href="/search/"{% if u == '/search/' %} class="on"{% endif %}>Tìm kiếm</a></li>
+    </ul>
+  </div>
+</nav>

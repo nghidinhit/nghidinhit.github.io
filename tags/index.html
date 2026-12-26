@@ -1,0 +1,12 @@
+---
+title: Chủ đề
+description: Bài viết xếp theo chủ đề.
+---
+{% assign names = "" | split: "" %}{% for t in site.tags %}{% assign names = names | push: t[0] %}{% endfor %}{% assign names = names | sort_natural %}
+<ul class="tags">{% for n in names %}<li><a href="#{{ n | slugify: 'default' }}">{{ n | escape }} ({{ site.tags[n].size }})</a></li>{% endfor %}</ul>
+{% for n in names %}
+<section class="group" id="{{ n | slugify: 'default' }}">
+  <h2>{{ n | escape }}</h2>
+  <ul class="rows">{% for p in site.tags[n] %}<li><a href="{{ p.url }}">{{ p.title | escape }}</a><time>{{ p.date | date: "%d/%m/%Y" }}</time></li>{% endfor %}</ul>
+</section>
+{% endfor %}

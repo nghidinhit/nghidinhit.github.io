@@ -1,0 +1,11 @@
+---
+layout: default
+---
+<div class="cols">
+  {% include sidebar.html %}
+  <main id="main">
+    <h1>{{ page.title | escape }}</h1>
+    {%- if page.lead %}<p class="lead">{{ page.lead | escape }}</p>{% endif %}
+    {{ content }}
+  </main>
+</div>

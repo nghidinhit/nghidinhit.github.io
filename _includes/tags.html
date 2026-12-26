@@ -1,0 +1,1 @@
+{%- if include.tags.size > 0 %}<ul class="tags">{% for t in include.tags %}<li><a href="/tags/#{{ t | slugify: 'default' }}">{{ t | escape }}</a></li>{% endfor %}</ul>{% endif %}
